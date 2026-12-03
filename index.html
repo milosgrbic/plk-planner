@@ -193,6 +193,94 @@ input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line);border
 .x:hover{background:#f1dcd4;color:var(--warn)}
 .empty{color:var(--mute);padding:10px;font-size:14px}
 main{height:100vh;display:flex;flex-direction:column;overflow:hidden;padding:18px 20px 0;min-width:0}
+.seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;background:#dbe4e2;border-radius:999px;padding:4px;isolation:isolate}
+.seg .pill{position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--teal);border-radius:999px;box-shadow:0 2px 6px rgba(13,106,109,.35);transition:transform .22s cubic-bezier(.4,.1,.2,1)}
+body.v-sys .seg .pill{transform:translateX(100%)}
+.seg button{border:0;background:none;padding:7px 22px;border-radius:999px;font:600 17px Georgia,serif;color:var(--mute);transition:color .2s;white-space:nowrap}
+.seg button[aria-selected=true]{color:#fff}
+.seg button:not([aria-selected=true]):hover{color:var(--ink)}
+.sysview{flex:1;min-height:0;display:none;flex-direction:column;overflow:hidden}
+body.v-sys .sysview{display:flex}
+body.v-sys .ordarea,body.v-sys .dock,body.v-sys aside{display:none}
+body.v-sys{grid-template-columns:1fr}
+body.v-sys .sysh{font-size:10px;letter-spacing:0}
+.sysctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;order:3;flex-basis:100%;margin-top:2px}
+#sysPrintBtn{display:flex;align-items:center;gap:7px;padding:7px 13px}
+#sysPrintBtn svg{width:16px;height:16px}
+#sysPrint{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{display:block;background:#fff;height:auto}
+  body>*:not(#sysPrint){display:none!important}
+  #sysPrint{display:block;font:11px/1.3 "Segoe UI",system-ui,sans-serif;color:#000}
+  #sysPrint h1{font:700 16px "Segoe UI",system-ui,sans-serif;margin:0 0 8px}
+  #sysPrint table{width:100%;border-collapse:collapse;table-layout:fixed}
+  #sysPrint th:nth-child(1){width:28px}
+  #sysPrint th:nth-child(2){width:48px}
+  #sysPrint th.pnm{width:24%}
+  #sysPrint th,#sysPrint td{border:1px solid #888;padding:4px 3px;text-align:center}
+  #sysPrint th{font-size:9px;text-transform:uppercase;background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #sysPrint .pnm{text-align:left}
+  #sysPrint .pck{font-size:14px}
+  #sysPrint tr{break-inside:avoid}
+}
+.sysctl[hidden]{display:none}
+.sysq{margin:0;width:210px}
+#sysEditBtn{width:130px;padding-left:0;padding-right:0}
+.sysctl .cnts{color:var(--mute);font-size:14px;white-space:nowrap}
+.sysctl .cnts b{color:var(--ink);margin:0 14px 0 4px}
+.sysctl .cnts b.ok{color:#1f8a4c}
+.sysgrid:not(.sedit) .sysr input:not(.sn){border-color:transparent;background:transparent;pointer-events:none}
+.sysgrid:not(.sedit) .sysr.fin input{background:#c9ebd3}
+.sgrip{display:flex;align-items:center;justify-content:center;height:38px;color:#9aa8aa;cursor:grab;border-radius:6px;touch-action:none}
+.sgrip:hover{background:var(--tealbg);color:var(--teal)}
+.sgrip:active{cursor:grabbing}
+.sgrip svg{width:16px;height:16px;pointer-events:none}
+.sysr.dragging{opacity:.4}
+.sysr.dtop{box-shadow:inset 0 3px 0 var(--teal)}
+.sysr.dbot{box-shadow:inset 0 -3px 0 var(--teal)}
+.sysr.blank{background:#fdf3e3}
+.sysr.alt{background:#eef2f1}
+.sstar{display:flex;align-items:center;justify-content:center;width:100%;height:38px;border:0;background:none;padding:0;border-radius:6px;color:#e0a100;opacity:0;transition:opacity .12s;cursor:pointer}
+.sstar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
+.sstar:hover,.sstar:focus-visible{opacity:1;background:#fff3d4}
+.sstar.on{opacity:1}
+.sstar.on svg{fill:currentColor}
+@media(hover:none){.sstar{opacity:.35}.sstar.on{opacity:1}}
+.sysr.fin,.sysr.fin.alt{background:#dff3e4}
+.sorth{border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;padding:4px 2px;border-radius:5px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sorth:hover{background:var(--tealbg);color:var(--teal)}
+.sysh span.l .sorth{margin-left:-6px}
+.systable{flex:1;min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.sysgrid{--cols:22px 44px 62px 26px minmax(110px,1fr) repeat(10,minmax(66px,84px)) 30px;min-width:1040px}
+.sysh,.sysr{display:grid;grid-template-columns:var(--cols);gap:4px;align-items:center;padding:5px 8px}
+.sysh{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:2px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);padding-top:10px;padding-bottom:8px}
+.sysh span{text-align:center}
+.sysh span.l{text-align:left}
+.sysr{border-bottom:1px solid var(--line);transition:background .15s}
+.sysr input{width:100%;height:36px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:15px}
+.sysr input.sn{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;padding:0}
+.sysr input.stm{text-align:center;font-variant-numeric:tabular-nums;padding:0 4px}
+.sysr input.nm2{font-weight:600}
+.sysr input.bad{border-color:var(--warn);background:#fdf1ec}
+.exc{height:38px;width:100%;border:1px solid transparent;border-radius:6px;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:transparent}
+.exc svg{width:20px;height:20px}
+.exc.has{background:#eef3f2;border-color:var(--line);color:#8b9a9c;cursor:pointer}
+.exc.has:hover{border-color:var(--teal);color:var(--teal)}
+.exc.has.dn2{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
+.exc.has.dn2:hover{background:#278a4e}
+.exc:disabled{cursor:default}
+.sysgrid.sedit .exc{border:1px dashed #c9d3d1;background:#fff;cursor:pointer}
+.sysgrid.sedit .exc.has{border:1px solid var(--teal);background:var(--tealbg);color:var(--teal)}
+.sysr.fin{background:#dff3e4}
+.sysr.fin input{background:#c9ebd3;border-color:#9fd5b0;color:#14602f}
+.sysr.fin .exc.has{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
+.sysr .ra{display:flex;gap:2px;justify-content:flex-end}
+.sysr .ra .x{display:flex;padding:6px}
+.sysr .ra svg{width:16px;height:16px}
+.sysr .ra .x.on{background:var(--tealbg);color:var(--teal)}
+.sysempty{padding:40px 10px;text-align:center;color:var(--mute)}
+@media(max-width:760px){body.v-sys{grid-template-rows:1fr}}
 .ordarea{flex:1;min-height:0;overflow-y:auto;margin:0 -20px;padding:0 20px 16px}
 main header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px}
 main h2{margin:0;font:600 20px Georgia,serif}
@@ -283,8 +371,12 @@ label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 <main>
   <div class="notice" id="notice" role="alert" hidden><span id="noticeText"></span><button class="btn" id="noticeBtn" type="button" hidden>Osveži podatke</button><button class="x" id="noticeX" type="button" aria-label="Zatvori">×</button></div>
   <header>
-    <div class="hl"><h2>Ordinacije</h2><span class="today" id="today"></span></div>
-    <div class="io"><span class="fstat" id="fileStat" role="status"></span><button class="btn ghost" id="ghBtn" type="button" aria-label="Povezivanje" title="Povezivanje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/></svg></button><button class="btn ghost danger" id="clearBtn" type="button" title="Briše sve unete termine, holtere i skopije"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Obriši sve</button><button class="btn ghost" id="saveBtn" type="button" title="Sačuva sve (lekare, ordinacije, termine, usluge i holtere) u jednu datoteku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg>Sačuvaj</button><button class="btn ghost" id="loadBtn" type="button" title="Učita ranije sačuvanu datoteku i zameni trenutno stanje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 20h14"/></svg>Učitaj</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div></header>
+        <div class="hl"><div class="seg" role="tablist" aria-label="Prikaz"><span class="pill" aria-hidden="true"></span><button type="button" role="tab" id="tabOrd" aria-selected="true">Ordinacije</button><button type="button" role="tab" id="tabSys" aria-selected="false">Sistematski</button></div><span class="today" id="today"></span></div>
+    <div class="sysctl" id="sysCtl" hidden><div class="search sysq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg><input type="search" id="sysQ" placeholder="Pretraži pacijente…" aria-label="Pretraži pacijente po imenu" autocomplete="off"><button class="qx" id="sysQx" type="button" aria-label="Obriši pretragu" title="Obriši pretragu" hidden>×</button></div><button class="btn" id="sysEditBtn" type="button">Uredi spisak</button><button class="btn ghost" id="sysPrintBtn" type="button" title="Odštampa tabelu Sistematski"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Štampaj plan</button><span class="cnts">Čeka<b id="sysWait">0</b>Završeno<b class="ok" id="sysDone">0</b></span></div>
+    <div class="io"><span class="fstat" id="fileStat" role="status"></span><button class="btn ghost" id="ghBtn" type="button" aria-label="Povezivanje" title="Povezivanje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/></svg></button><button class="btn ghost danger" id="clearBtn" type="button" title="Briše sve unete u prikazu na kome ste (ordinacije ili Sistematski)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Obriši sve</button><button class="btn ghost" id="saveBtn" type="button" title="Sačuva sve (lekare, ordinacije, termine, usluge i holtere) u jednu datoteku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg>Sačuvaj</button><button class="btn ghost" id="loadBtn" type="button" title="Učita ranije sačuvanu datoteku i zameni trenutno stanje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 20h14"/></svg>Učitaj</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div></header>
+  <div class="sysview" id="sysview">
+    <div class="systable"><div class="sysgrid" id="sysGrid"></div></div>
+  </div>
   <div class="ordarea"><div id="grid"></div></div>
   <section class="dock" id="dock" aria-label="Holteri i skopije">
     <button class="dockbar" id="dockBar" type="button" aria-expanded="false" aria-controls="dockBody" title="Prikaži ili sakrij holtere i skopije">
@@ -409,6 +501,7 @@ label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 <dialog id="dlgAsk"><h4 id="aTitle"></h4><p id="aText" style="white-space:pre-line"></p><div class="acts"><button class="btn ghost" id="aNo" type="button">Otkaži</button><button class="btn" id="aYes" type="button">Nastavi</button></div></dialog>
 <div id="tip" role="tooltip"></div>
 <div id="toast" role="status"></div>
+<div id="sysPrint"></div>
 
 <script>
 const KEY='ordination-planner-v1';
@@ -443,6 +536,9 @@ const SERVICES={'Hirurg':['MHI'],'Vaskularni hirurg':['MHI'],'Kardiolog':['Test 
 const ORDS=Array.from({length:8},(_,i)=>'Ordinacija '+(i+1));
 const WORK_FROM='07:00',WORK_TO='21:00';
 const BEDS=4;
+const EX=[['uro','Urolog'],['int','Internista'],['ops','Opšta'],['rad','Radiolog'],['gin','Ginekolog'],['fiz','Fizijatar'],['der','Dermatolog'],['ort','Ortorejter'],['rtg','RTG'],['mam','Mamografija']];   /* pregledi u Sistematskom */
+const EXK=EX.map(x=>x[0]);
+const SYS_MAX=99;
 const NOTE_MAX=500;   /* najviše znakova u napomeni uz termin */
 const noTime=t=>t==='00:00';                 /* holteri/skopije: 00:00 znači da vreme nije određeno */
 const showT=t=>noTime(t)?'Bez vremena':t;
@@ -509,6 +605,7 @@ function render(){
   $('holCount').textContent=hs.length;
   $('holList').innerHTML=hs.length?hs.map(h=>`<div class="hrow${h.done?' done':''}"><input type="checkbox" class="dn" data-holdone="${h.id}"${h.done?' checked':''} aria-label="Holter je odrađen" title="Odrađeno"><button class="tm${noTime(h.time)?' nt':''}" data-holedit="${h.id}" title="Izmeni">${showT(h.time)}</button><div class="hn"><button class="pn" data-holedit="${h.id}" title="Izmeni">${esc(h.name)}</button>${h.cardio?`<small>Kardiolog: ${esc(h.cardio)}</small>`:''}</div><div class="tags">${h.ekg?'<span class="tg">EKG</span>':''}${h.ta?'<span class="tg">TA</span>':''}<span class="tg ${h.action}">${h.action==='stavlja'?'Stavlja':'Skida'}</span></div><button class="x" data-holdel="${h.id}" title="Ukloni pacijenta" aria-label="Ukloni pacijenta">×</button></div>`).join(''):'<div class="hint">Još nema pacijenata za holtere.</div>';
   renderScopes();
+  renderSys();
 }
 
 function overlap(a,b){return a.start<b.end&&b.start<a.end}
@@ -958,13 +1055,161 @@ function exportPDF(noteText,withNotes){
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 let pdfNoteText='';   /* napomena važi samo dok je program otvoren, ne čuva se u planu */
-$('clearBtn').onclick=()=>askConfirm('Obriši sve','Ovo će obrisati sve unete informacije, da li ste sigurni? Možete prethodno sačuvati fajl pre započinjanja novog.','Obriši sve').then(ok=>{
-  if(ok){S.shifts=[];S.holters=[];S.scopes=[];pdfNoteText='';save();render();toast('Sve uneto je obrisano.')}
-});
+$('clearBtn').onclick=()=>{
+  const sv=S.view==='sys';
+  askConfirm('Obriši sve',sv?'Ovo će obrisati ceo spisak Sistematski (ordinacije, holteri i skopije ostaju). Da li ste sigurni? Možete prethodno sačuvati fajl.':'Ovo će obrisati sve unete termine, holtere i skopije (spisak Sistematski ostaje). Da li ste sigurni? Možete prethodno sačuvati fajl pre započinjanja novog.','Obriši sve').then(ok=>{
+    if(!ok)return;
+    if(sv){S.sys=[]}else{S.shifts=[];S.holters=[];S.scopes=[];pdfNoteText=''}
+    save();render();toast(sv?'Spisak Sistematski je obrisan.':'Sve uneto je obrisano.');
+  });
+};
 $('pdfBtn').onclick=()=>{$('pdfNote').value=pdfNoteText;$('pdfWithNotes').checked=false;$('dlgPdf').showModal();$('pdfNote').focus()};
 $('pdfCancel').onclick=()=>{pdfNoteText=$('pdfNote').value;$('dlgPdf').close()};
 $('pdfGo').onclick=()=>{pdfNoteText=$('pdfNote').value;$('dlgPdf').close();exportPDF(pdfNoteText,$('pdfWithNotes').checked)};
 $('pdfNote').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('pdfGo').click()}});
+
+/* ---- Sistematski: jedan spisak pacijenata sa pregledima ---- */
+const sysNorm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'dj').replace(/\s+/g,' ').trim();
+let sysEditing=false;   /* mod uređivanja spiska (ne čuva se) */
+const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const sysFin=r=>r.ex.length>0&&r.ex.every(k=>r.done.includes(k));
+function sysSorted(){
+  const idx=new Map(S.sys.map((r,i)=>[r.id,i]));   /* ručni redosled; završeni uvek na dnu */
+  return [...S.sys].sort((a,b)=>sysFin(a)-sysFin(b)||idx.get(a.id)-idx.get(b.id));
+}
+const STAR=r=>`<button type="button" class="sstar${r.star?' on':''}" data-sstar="${r.id}" data-tip="${r.star?'Ukloni oznaku':'Označi pacijenta'}" aria-label="Označi pacijenta" aria-pressed="${!!r.star}"><svg viewBox="0 0 24 24" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9-4.3-4.1 5.9-.8z"/></svg></button>`;
+function sysRowHtml(r,i){   /* r === null: prazan red za novog pacijenta (samo u modu uređivanja) */
+  const ed=sysEditing,b=!r;r=r||{id:'',n:'',time:'',name:'',ex:[],done:[]};const f=!b&&sysFin(r),ro=ed?'':' readonly tabindex="-1"';
+  const cells=EX.map(([k,l])=>{
+    const has=r.ex.includes(k),dn=r.done.includes(k);
+    const tip=ed?(has?'Ukloni pregled: '+l:'Dodaj pregled: '+l):has?(dn?'Odrađeno: '+l+' (klik poništava)':l+': klik označava kao odrađeno'):'';
+    return `<button type="button" class="exc${has?' has':''}${has&&dn&&!ed?' dn2':''}" data-exr="${r.id}" data-exk="${k}"${tip?` data-tip="${esc(tip)}"`:''}${!ed&&!has?' disabled tabindex="-1"':''} aria-label="${esc(l)}" aria-pressed="${has&&dn}">${has?CHK:''}</button>`}).join('');
+  return `<div class="sysr${i%2?' alt':''}${f?' fin':''}${b?' blank':''}" data-sysrow="${r.id}"${b?' data-blank="1"':''}>${b?'<span></span>':'<span class="sgrip" draggable="true" data-sgrip data-tip="Prevucite da promenite redosled" aria-label="Prevuci za promenu redosleda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></span>'}<input class="sn" data-sf="n" inputmode="numeric" maxlength="2" value="${esc(r.n)}" placeholder="#" aria-label="Redni broj dolaska"><input class="stm" data-sf="time" inputmode="numeric" maxlength="5" value="${esc(r.time)}" placeholder="--:--" aria-label="Satnica"${ro}>${b?'<span class="sstar-ph"></span>':STAR(r)}<input class="nm2" data-sf="name" maxlength="100" value="${esc(r.name)}" placeholder="${b?'Novi pacijent: ime i prezime':'Ime i prezime pacijenta'}" aria-label="Ime i prezime pacijenta" autocomplete="off"${ro}>${cells}<div class="ra">${ed&&!b?`<button type="button" class="x" data-sdel="${r.id}" title="Obriši pacijenta" aria-label="Obriši pacijenta">×</button>`:''}</div></div>`;
+}
+function renderSys(){
+  const v=S.view==='sys';
+  document.body.classList.toggle('v-sys',v);
+  $('tabOrd').setAttribute('aria-selected',String(!v));$('tabSys').setAttribute('aria-selected',String(v));
+  $('sysCtl').hidden=!v;
+  if(!v)return;
+  const all=sysSorted(),fin=all.filter(sysFin).length,qn=sysNorm($('sysQ').value);
+  const rows=qn?all.filter(r=>sysNorm(r.name).includes(qn)):all;
+  $('sysQx').hidden=!$('sysQ').value;
+  $('sysWait').textContent=all.length-fin;$('sysDone').textContent=fin;
+  $('sysEditBtn').textContent=sysEditing?'Gotovo':'Uredi spisak';
+  $('sysGrid').classList.toggle('sedit',sysEditing);
+  const hb=(k,l,c)=>`<span${c?` class="${c}"`:''}><button type="button" class="sorth" data-ssort="${k}" data-tip="Poređaj od najmanjeg: ${l}">${l}</button></span>`;
+  const head='<div class="sysh"><span></span>'+hb('n','Br.')+hb('time','Satnica')+'<span></span>'+hb('name','Ime i prezime','l')+EX.map(x=>hb(x[0],x[1])).join('')+'<span></span></div>';
+  $('sysGrid').innerHTML=head+rows.map((r,i)=>sysRowHtml(r,i)).join('')+(sysEditing&&S.sys.length<SYS_MAX?sysRowHtml(null):'')
+    +(!rows.length&&!sysEditing?`<div class="sysempty">${all.length?'Nema pacijenata koji odgovaraju pretrazi.':'Nema pacijenata. Kliknite „Uredi spisak“ da ih dodate.'}</div>`:'');
+}
+function setView(v){sysEditing=false;S.view=v;save();render();if(v==='sys')$('tabSys').focus({preventScroll:true})}
+$('sysPrintBtn').onclick=()=>{   /* papirna verzija: ✓ odrađeno, ☐ treba uraditi */
+  const all=sysSorted();
+  if(!all.length){toast('Nema pacijenata za štampu.');return}
+  $('sysPrint').innerHTML=`<h1>Sistematski — ${esc(todayText())}</h1><table><thead><tr><th>Br.</th><th>Satnica</th><th class="pnm">Ime i prezime</th>${EX.map(x=>`<th>${esc(x[1])}</th>`).join('')}</tr></thead><tbody>`+
+    all.map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.time)}</td><td class="pnm">${r.star?'★ ':''}${esc(r.name)}</td>${EX.map(([k])=>`<td class="pck">${r.ex.includes(k)?(r.done.includes(k)?'✓':'☐'):''}</td>`).join('')}</tr>`).join('')+'</tbody></table>';
+  window.print();
+};
+window.addEventListener('afterprint',()=>{$('sysPrint').innerHTML=''});
+$('sysQ').addEventListener('input',renderSys);
+$('sysQx').onclick=()=>{$('sysQ').value='';renderSys();$('sysQ').focus()};
+$('tabOrd').onclick=()=>setView('ord');
+$('tabSys').onclick=()=>setView('sys');
+$('sysEditBtn').onclick=()=>{
+  if(sysEditing)S.sys=S.sys.filter(r=>r.n||r.name||r.ex.length);   /* prazni redovi otpadaju */
+  sysEditing=!sysEditing;save();render();
+  if(sysEditing){const el=document.querySelector('.sysr.blank .sn');if(el)el.focus()}
+};
+const sysRow=id=>S.sys.find(r=>r.id===id);
+function sysMaterialize(rowEl){   /* prazan red postaje pravi pacijent, ispod njega se pojavljuje novi prazan */
+  if(!rowEl.dataset.blank)return sysRow(rowEl.dataset.sysrow);
+  if(S.sys.length>=SYS_MAX)return null;
+  const r={id:uid(),n:'',time:'',name:'',ex:[],done:[]};S.sys.push(r);
+  rowEl.dataset.sysrow=r.id;delete rowEl.dataset.blank;rowEl.classList.remove('blank');
+  rowEl.querySelectorAll('[data-exr]').forEach(c=>c.dataset.exr=r.id);
+  rowEl.querySelector('.sstar-ph').outerHTML=STAR(r);
+  rowEl.firstElementChild.outerHTML=sysRowHtml(r).match(/<span class="sgrip"[\s\S]*?<\/span>/)[0];
+  const del=document.createElement('button');del.type='button';del.className='x';del.dataset.sdel=r.id;del.title='Obriši pacijenta';del.textContent='×';del.setAttribute('aria-label','Obriši pacijenta');rowEl.querySelector('.ra').appendChild(del);
+  if(S.sys.length<SYS_MAX)rowEl.insertAdjacentHTML('afterend',sysRowHtml(null));
+  return r;
+}
+$('sysGrid').addEventListener('click',e=>{
+  const st=e.target.closest('[data-sstar]');
+  if(st){const r=sysRow(st.dataset.sstar);if(r){r.star=!r.star;save();render()}return}
+  const c=e.target.closest('[data-exr]');
+  if(c){
+    const r=sysMaterialize(c.closest('[data-sysrow]'));if(!r)return;const k=c.dataset.exk,has=r.ex.includes(k);
+    if(sysEditing){
+      if(has){r.ex=r.ex.filter(x=>x!==k);r.done=r.done.filter(x=>x!==k)}else r.ex.push(k);
+    }else if(has){r.done=r.done.includes(k)?r.done.filter(x=>x!==k):[...r.done,k]}
+    else return;
+    save();render();return;
+  }
+  const dl=e.target.closest('[data-sdel]');
+  if(dl){
+    const r=sysRow(dl.dataset.sdel);if(!r)return;
+    askConfirm('Obriši pacijenta','Obrisati pacijenta'+(r.name?' „'+r.name+'“':'')+' iz spiska?','Obriši').then(ok=>{if(ok){S.sys=S.sys.filter(x=>x.id!==r.id);save();render()}});
+  }
+});
+$('sysGrid').addEventListener('input',e=>{
+  const t=e.target,f=t.dataset&&t.dataset.sf;if(!f||(!sysEditing&&f!=='n'))return;
+  const r=sysMaterialize(t.closest('[data-sysrow]'));if(!r)return;
+  if(f==='n'){t.value=t.value.replace(/\D/g,'').slice(0,2);r.n=t.value}
+  else if(f==='name')r.name=t.value.slice(0,100);
+  else{
+    t.value=fmtTime(t.value,!(e.inputType||'').startsWith('delete'));
+    const p=parseTime(t.value);t.classList.toggle('bad',!!t.value&&!p);
+    if(p)r.time=p;else if(!t.value)r.time='';
+  }
+  save();
+});
+$('sysGrid').addEventListener('focusout',e=>{
+  const t=e.target,f=t.dataset&&t.dataset.sf;if(!f||!sysEditing)return;
+  const row=t.closest('[data-sysrow]');if(!row||row.dataset.blank)return;
+  const r=sysRow(row.dataset.sysrow);if(!r)return;
+  if(f==='time'){const p=parseTime(t.value);if(p){t.value=p;r.time=p;t.classList.remove('bad')}else if(t.value){t.classList.add('bad');t.title='Nevalidno vreme. Primer: 08:30.'}else{r.time='';t.classList.remove('bad')}save()}
+});
+$('sysGrid').addEventListener('click',e=>{   /* sortiranje po koloni: uvek od najmanjeg; menja ručni redosled */
+  const h=e.target.closest('[data-ssort]');if(!h)return;const k=h.dataset.ssort;
+  const empt=v=>v===''||v==null;
+  const cmp=k==='n'?(a,b)=>(empt(a.n)-empt(b.n))||(+a.n-+b.n)
+    :k==='time'?(a,b)=>(empt(a.time)-empt(b.time))||a.time.localeCompare(b.time)
+    :k==='name'?(a,b)=>(empt(a.name)-empt(b.name))||a.name.localeCompare(b.name,'sr',{sensitivity:'base'})
+    :(a,b)=>b.ex.includes(k)-a.ex.includes(k);
+  S.sys=sysSorted().map((r,i)=>[r,i]).sort((x,y)=>cmp(x[0],y[0])||x[1]-y[1]).map(x=>x[0]);
+  save();render();
+});
+let sysDrag=null;
+function sysClearDrop(){document.querySelectorAll('.sysr.dtop,.sysr.dbot,.sysr.dragging').forEach(x=>x.classList.remove('dtop','dbot','dragging'))}
+$('sysGrid').addEventListener('dragstart',e=>{
+  const g=e.target.closest&&e.target.closest('[data-sgrip]');if(!g){return}
+  const row=g.closest('[data-sysrow]');sysDrag=row.dataset.sysrow;
+  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',sysDrag);
+  try{e.dataTransfer.setDragImage(row,20,20)}catch(_){}
+  setTimeout(()=>row.classList.add('dragging'),0);
+});
+$('sysGrid').addEventListener('dragover',e=>{
+  if(!sysDrag)return;const row=e.target.closest('.sysr');if(!row||row.dataset.blank)return;
+  e.preventDefault();e.dataTransfer.dropEffect='move';
+  const rc=row.getBoundingClientRect(),top=e.clientY<rc.top+rc.height/2;
+  document.querySelectorAll('.sysr.dtop,.sysr.dbot').forEach(x=>x.classList.remove('dtop','dbot'));
+  row.classList.add(top?'dtop':'dbot');
+});
+$('sysGrid').addEventListener('drop',e=>{
+  if(!sysDrag)return;const row=e.target.closest('.sysr');if(!row||row.dataset.blank)return;
+  e.preventDefault();
+  const tid=row.dataset.sysrow,rc=row.getBoundingClientRect(),top=e.clientY<rc.top+rc.height/2,id=sysDrag;sysDrag=null;
+  if(tid===id){sysClearDrop();return}
+  const list=sysSorted().filter(r=>r.id!==id),mv=sysRow(id);if(!mv)return;
+  let i=list.findIndex(r=>r.id===tid);if(i<0)return;if(!top)i++;
+  list.splice(i,0,mv);S.sys=list;save();render();
+});
+$('sysGrid').addEventListener('dragend',()=>{sysDrag=null;sysClearDrop()});
+$('sysGrid').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!e.target.dataset||!e.target.dataset.sf)return;
+  e.preventDefault();e.target.blur();render();
+});
 
 /* ---- save / load everything as one JSON file ---- */
 function saveFile(){
@@ -974,7 +1219,7 @@ function saveFile(){
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   toast('Sačuvano u datoteku '+a.download);
 }
-const filePayload=()=>({app:'ordination-planner',version:2,savedAt:new Date().toISOString(),data:{docs:S.docs,shifts:S.shifts,holters:S.holters,scopes:S.scopes,rosterSeen:S.rosterSeen}});
+const filePayload=()=>({app:'ordination-planner',version:2,savedAt:new Date().toISOString(),data:{docs:S.docs,shifts:S.shifts,holters:S.holters,scopes:S.scopes,sys:S.sys,rosterSeen:S.rosterSeen}});
 
 /* ---- automatsko čuvanje na GitHub-u: grana „podaci“ uvek ima samo jedan zapis (bez istorije) ---- */
 const GH_REPO='milosgrbic/plk-planner',GH_BRANCH='podaci',GH_FILE='plan.json',GH_KEY=KEY+'-gh';
@@ -1065,8 +1310,8 @@ async function ghRead(){   /* vraća {state,savedAt}, {locked:true} ako se ne mo
   if(!raw||raw.app!=='ordination-planner'||!raw.data)throw new Error('Sačuvani plan nije ispravan.');
   return {state:normalizeState(raw.data).state,savedAt:Date.parse(raw.savedAt)||0};
 }
-const sameData=(a,b)=>['docs','shifts','holters','scopes'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]));
-function useState(n,at){S={...n,dockOpen:S.dockOpen};save();fillSpecSelect();render();clearTimeout(ghTimer);ghPending=false;ghAt=new Date(at||Date.now());ghStat()}   /* podaci su upravo došli sa GitHub-a: ne šalju se nazad */
+const sameData=(a,b)=>['docs','shifts','holters','scopes','sys'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]));
+function useState(n,at){S={...n,view:S.view,dockOpen:S.dockOpen};save();fillSpecSelect();render();clearTimeout(ghTimer);ghPending=false;ghAt=new Date(at||Date.now());ghStat()}   /* podaci su upravo došli sa GitHub-a: ne šalju se nazad */
 async function ghSync(){   /* pri otvaranju: noviji podaci (GitHub ili pregledač) pobeđuju */
   ghBusy=true;ghStat();let f;
   try{f=await ghRead()}catch(e){ghBusy=false;ghPending=true;ghFail(e);ghStat();return}
@@ -1103,7 +1348,7 @@ $('ghOk').onclick=async()=>{
     f=null;
   }
   if(f&&!sameData(f.state,S)){
-    load=await askConfirm('Već postoji sačuvan plan',`Sačuvani plan sadrži: ${f.state.docs.length} lekara, ${f.state.shifts.length} termina, ${f.state.holters.length} pacijenata za holtere, ${f.state.scopes.length} skopija.\n\nUčitati sačuvani plan, ili ga zameniti onim što je sada u programu?`,'Učitaj sačuvani','Zameni trenutnim');
+    load=await askConfirm('Već postoji sačuvan plan',`Sačuvani plan sadrži: ${f.state.docs.length} lekara, ${f.state.shifts.length} termina, ${f.state.holters.length} pacijenata za holtere, ${f.state.scopes.length} skopija, ${f.state.sys.length} pacijenata u Sistematskom.\n\nUčitati sačuvani plan, ili ga zameniti onim što je sada u programu?`,'Učitaj sačuvani','Zameni trenutnim');
     if(load===null){ghTok=old;return}   /* zatvoren prozor: ništa se ne menja */
   }
   try{localStorage.setItem(GH_KEY,t)}catch(e){}
@@ -1220,12 +1465,20 @@ function normalizeState(d){
     if(!(name&&time&&(x.colo||x.gastro))){skipped++;return}
     scopes.push({id:cid(x.id)||uid(),name,colo:!!x.colo,gastro:!!x.gastro,anes:!!x.anes,time,up:!!x.up||down,down});
   });
+  const hasSys=Array.isArray(d.sys),sys=[],sid=new Set();
+  arr(d.sys).slice(0,SYS_MAX).forEach(x=>{
+    x=x||{};const n=str(x.n==null?'':String(x.n)).replace(/\D/g,'').slice(0,2),name=str(x.name).slice(0,100),time=x.time?(tm(x.time)||''):'';
+    const ex=[...new Set(arr(x.ex).filter(k=>EXK.includes(k)))],done=[...new Set(arr(x.done).filter(k=>ex.includes(k)))];
+    if(!(name||n||ex.length)){skipped++;return}
+    let id=cid(x.id)||uid();if(sid.has(id))id=uid();sid.add(id);
+    const o={id,n,time,name,ex,done};if(x.star)o.star=true;sys.push(o);
+  });
   const seen=Array.isArray(d.rosterSeen)?d.rosterSeen.filter(k=>typeof k==='string'):null;
-  return {state:addRoster({docs,shifts,holters,scopes,dockOpen:!!d.dockOpen},seen),skipped};
+  return {state:addRoster({docs,shifts,holters,scopes,sys,view:d.view==='sys'?'sys':'ord',dockOpen:!!d.dockOpen},seen),skipped,hasSys};
 }
 function loadStored(){
   try{const r=localStorage.getItem(KEY);if(r)return normalizeState(JSON.parse(r)).state}catch(e){}
-  return {docs:rosterDocs(),shifts:[],holters:[],scopes:[],dockOpen:false,rosterSeen:ROSTER_KEYS()};
+  return {docs:rosterDocs(),shifts:[],holters:[],scopes:[],sys:[],view:'ord',dockOpen:false,rosterSeen:ROSTER_KEYS()};
 }
 $('saveBtn').onclick=saveFile;
 $('loadBtn').onclick=()=>$('loadFile').click();
@@ -1236,12 +1489,12 @@ $('loadFile').onchange=e=>{
     try{
       const raw=JSON.parse(r.result);
       if(!raw||raw.app!=='ordination-planner'||!raw.data)throw new Error('Ovo nije datoteka iz planera ordinacija.');
-      const {state:n,skipped}=normalizeState(raw.data);
-      const ok=await askConfirm('Učitavanje postavke',`Datoteka „${f.name}“ sadrži: ${n.docs.length} lekara, ${n.shifts.length} termina, ${n.holters.length} pacijenata za holtere, ${n.scopes.length} skopija.\n\nUčitavanjem se zamenjuje sve što je trenutno u programu.`,'Učitaj');
+      const {state:n,skipped,hasSys}=normalizeState(raw.data);
+      const ok=await askConfirm('Učitavanje postavke',`Datoteka „${f.name}“ sadrži: ${n.docs.length} lekara, ${n.shifts.length} termina, ${n.holters.length} pacijenata za holtere, ${n.scopes.length} skopija`+(hasSys?`, ${n.sys.length} pacijenata u Sistematskom`:'')+`.\n\nUčitavanjem se zamenjuje `+(hasSys?'sve':'sve osim spiska Sistematski')+` što je trenutno u programu.`,'Učitaj');
       if(!ok)return;
-      S={...n,dockOpen:S.dockOpen};
+      S={...n,sys:hasSys?n.sys:S.sys,view:S.view,dockOpen:S.dockOpen};
       save();fillSpecSelect();render();
-      toast(`Učitano: ${n.docs.length} lekara, ${n.shifts.length} termina, ${n.holters.length} holtera, ${n.scopes.length} skopija.`+(skipped?` Preskočeno neispravnih stavki: ${skipped}.`:''));
+      toast(`Učitano: ${n.docs.length} lekara, ${n.shifts.length} termina, ${n.holters.length} holtera, ${n.scopes.length} skopija`+(hasSys?`, ${n.sys.length} u Sistematskom`:'')+`.`+(skipped?` Preskočeno neispravnih stavki: ${skipped}.`:''));
     }catch(err){toast(err instanceof SyntaxError?'Datoteka nije ispravna (nije JSON).':err.message)}
   };
   r.onerror=()=>toast('Datoteku nije moguće pročitati.');
@@ -1252,7 +1505,7 @@ $('noticeX').onclick=()=>{$('notice').hidden=true};
 try{localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch(e){storageOk=false;showNotice('storage',NO_STORAGE)}
 window.addEventListener('storage',e=>{   /* program je izmenjen u drugom prozoru */
   if(e.key!==KEY)return;
-  showNotice('tab','Podaci su izmenjeni u drugom prozoru programa. Osvežite podatke, inače će čuvanje iz ovog prozora prepisati te izmene.','Osveži podatke',()=>{S={...loadStored(),dockOpen:S.dockOpen};fillSpecSelect();render();$('notice').hidden=true});
+  showNotice('tab','Podaci su izmenjeni u drugom prozoru programa. Osvežite podatke, inače će čuvanje iz ovog prozora prepisati te izmene.','Osveži podatke',()=>{S={...loadStored(),view:S.view,dockOpen:S.dockOpen};fillSpecSelect();render();$('notice').hidden=true});
 });
 setDock(S.dockOpen,false);
 showToday();
