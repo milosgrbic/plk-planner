@@ -201,9 +201,23 @@ body.v-sys .seg .pill{transform:translateX(100%)}
 .seg button:not([aria-selected=true]):hover{color:var(--ink)}
 .sysview{flex:1;min-height:0;display:none;flex-direction:column;overflow:hidden}
 body.v-sys .sysview{display:flex}
-body.v-sys .ordarea,body.v-sys .dock,body.v-sys aside{display:none}
-body.v-sys{grid-template-columns:1fr}
+body.v-sys .ordarea,body.v-sys .dock{display:none}
 body.v-sys .sysh{font-size:10px;letter-spacing:0}
+/* bočni panel sa lekarima: sklapa se strelicom, isto stanje u oba prikaza (prekidač Ordinacije/Sistematski ostaje na istom mestu) */
+body{transition:grid-template-columns .2s ease}
+aside{position:relative;z-index:3}
+#sideBtn{position:absolute;top:62px;right:-13px;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--teal);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#sideBtn:hover{background:var(--tealbg);border-color:var(--teal)}
+#sideBtn svg{width:14px;height:14px;transition:transform .2s}
+@media(min-width:761px){
+  body.side-off{grid-template-columns:30px 1fr}
+  body.side-off aside>*:not(#sideBtn){display:none}
+  body.side-off #sideBtn{right:auto;left:1px}
+  body.side-off aside{cursor:pointer}
+  body.side-off aside:hover{background:var(--tealbg)}
+  body.side-off #sideBtn svg{transform:rotate(180deg)}
+}
+@media(max-width:760px){#sideBtn{display:none}body.v-sys aside{display:none}}
 .sysctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;order:3;flex-basis:100%;margin-top:2px}
 #sysPrintBtn{display:flex;align-items:center;gap:7px;padding:7px 13px}
 #sysPrintBtn svg{width:16px;height:16px}
@@ -350,6 +364,7 @@ label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 </head>
 <body>
 <aside>
+  <button id="sideBtn" type="button" aria-label="Sakrij spisak lekara" title="Sakrij spisak lekara" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <h1>Lekari<button class="infobtn" id="infoBtn" type="button" aria-label="Informacije" title="Informacije"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></button></h1>
   <p class="sub">Prevucite lekara na ordinaciju.</p>
   <div class="search">
@@ -1519,6 +1534,13 @@ window.addEventListener('storage',e=>{   /* program je izmenjen u drugom prozoru
   if(e.key!==KEY)return;
   showNotice('tab','Podaci su izmenjeni u drugom prozoru programa. Osvežite podatke, inače će čuvanje iz ovog prozora prepisati te izmene.','Osveži podatke',()=>{S={...loadStored(),view:S.view,dockOpen:S.dockOpen};fillSpecSelect();render();$('notice').hidden=true});
 });
+function setSide(off){   /* pamti se samo u ovom pregledaču, ne ide u plan */
+  document.body.classList.toggle('side-off',off);
+  const b=$('sideBtn'),t=off?'Prikaži spisak lekara':'Sakrij spisak lekara';b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-expanded',String(!off));
+}
+$('sideBtn').onclick=e=>{e.stopPropagation();const off=!document.body.classList.contains('side-off');setSide(off);try{localStorage.setItem(KEY+'-side',off?'1':'')}catch(e){}};
+document.querySelector('aside').addEventListener('click',()=>{if(document.body.classList.contains('side-off'))$('sideBtn').click()});   /* sklopljena traka: klik bilo gde je otvara */
+try{setSide(localStorage.getItem(KEY+'-side')==='1')}catch(e){}
 setDock(S.dockOpen,false);
 showToday();
 fillSpecSelect();
