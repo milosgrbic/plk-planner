@@ -196,6 +196,7 @@ main{height:100vh;display:flex;flex-direction:column;overflow:hidden;padding:18p
 .seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;background:#dbe4e2;border-radius:999px;padding:4px;isolation:isolate}
 .seg .pill{position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--teal);border-radius:999px;box-shadow:0 2px 6px rgba(13,106,109,.35);transition:transform .22s cubic-bezier(.4,.1,.2,1)}
 body.v-sys .seg .pill{transform:translateX(100%)}
+.seg{cursor:pointer}
 .seg button{border:0;background:none;padding:7px 22px;border-radius:999px;font:600 17px Georgia,serif;color:var(--mute);transition:color .2s;white-space:nowrap}
 .seg button[aria-selected=true]{color:#fff}
 .seg button:not([aria-selected=true]):hover{color:var(--ink)}
@@ -1131,8 +1132,7 @@ $('sysPrintBtn').onclick=()=>{   /* papirna verzija: ✓ odrađeno, ☐ treba ur
 window.addEventListener('afterprint',()=>{$('sysPrint').innerHTML=''});
 $('sysQ').addEventListener('input',renderSys);
 $('sysQx').onclick=()=>{$('sysQ').value='';renderSys();$('sysQ').focus()};
-$('tabOrd').onclick=()=>setView('ord');
-$('tabSys').onclick=()=>setView('sys');
+document.querySelector('.seg').onclick=()=>setView(S.view==='sys'?'ord':'sys');   /* ceo prekidač je jedno dugme: klik bilo gde prebacuje na drugi prikaz */
 $('sysEditBtn').onclick=()=>{
   if(sysEditing)S.sys=S.sys.filter(r=>r.n||r.name||r.ex.length);   /* prazni redovi otpadaju */
   sysEditing=!sysEditing;save();render();
