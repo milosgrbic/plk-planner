@@ -556,6 +556,7 @@ function addRoster(st,seen){   /* lekari dodati u ROSTER posle čuvanja ulaze i 
   st.rosterSeen=[...new Set([...seen,...ROSTER_KEYS()])];
   return st;
 }
+const withDr=n=>'Dr '+n.replace(/^dr\.?\s+/i,'').trim();   /* „Dr“ se dodaje sam; upisano „dr“/„Dr.“ se ne duplira */
 const rosterDocs=()=>[...Object.entries(ROSTER).flatMap(([spec,names])=>names.map(n=>({id:uid(),name:'Dr '+n,spec}))),{id:GP_ID,name:'Opšta praksa',spec:GP_SPEC}];
 /* specijalizacije i usluge žive u programu (ROSTER/SERVICES gore), ne u sačuvanim podacima: dopuna se uvek odmah vidi */
 const SPECS=SPEC_ORDER.map(name=>({name,services:SERVICES[name]||[]}));
@@ -691,7 +692,7 @@ $('addForm').onsubmit=e=>{
     $('addErr').textContent='Lekar sa tim imenom već postoji u listi.';$('newName').classList.add('bad');$('newName').focus();return;
   }
   clearAddErr();
-  S.docs.push({id:uid(),name,spec,added:new Date().toISOString().slice(0,10)});   /* datum: za spisak dodatih lekara */
+  S.docs.push({id:uid(),name:withDr(name),spec,added:new Date().toISOString().slice(0,10)});   /* datum: za spisak dodatih lekara */
   $('newName').value='';$('newSpec').value='';$('q').value='';
   save();render();$('newName').focus();
 };
@@ -1432,7 +1433,7 @@ function normalizeState(d){
     if(spec===GP_SPEC){gpOld.set(id,name);return}   /* pojedinačni lekari opšte prakse: sada se dodeljuju terminu „Opšta praksa“ */
     const k=nameKey(name);
     if(byName.has(k)){same.set(id,byName.get(k));skipped++;return}   /* isti lekar dva puta: spaja se u prvog */
-    ids.add(id);byName.set(k,id);const o={id,name,spec};if(/^\d{4}-\d\d-\d\d$/.test(x.added))o.added=x.added;docs.push(o);
+    ids.add(id);byName.set(k,id);const o={id,name:withDr(name),spec};if(/^\d{4}-\d\d-\d\d$/.test(x.added))o.added=x.added;docs.push(o);
   });
   if(!ids.has(GP_ID)){ids.add(GP_ID);docs.push({id:GP_ID,name:'Opšta praksa',spec:GP_SPEC})}
   const shifts=[];
