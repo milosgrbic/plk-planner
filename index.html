@@ -229,14 +229,14 @@ aside{position:relative;z-index:3}
   body>*:not(#sysPrint){display:none!important}
   #sysPrint{display:block;font:11px/1.3 "Segoe UI",system-ui,sans-serif;color:#000}
   #sysPrint h1{font:700 16px "Segoe UI",system-ui,sans-serif;margin:0 0 8px}
-  #sysPrint table{width:100%;border-collapse:collapse;table-layout:fixed}
+  #sysPrint table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;border-top:1px solid #222;border-left:1px solid #222}
   #sysPrint th:nth-child(1){width:28px}
   #sysPrint th:nth-child(2){width:48px}
   #sysPrint th.pnm{width:24%}
-  #sysPrint th,#sysPrint td{border:1px solid #888;padding:4px 3px;text-align:center}
+  #sysPrint th,#sysPrint td{border:0;border-right:1px solid #222;border-bottom:1px solid #222;padding:5px 3px;text-align:center;height:22px}
   #sysPrint th{font-size:9px;text-transform:uppercase;background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #sysPrint .pnm{text-align:left}
-  #sysPrint .pck{font-size:14px}
+  #sysPrint .pck{font-size:16px;font-weight:700;line-height:1}
   #sysPrint tr{break-inside:avoid}
 }
 .sysctl[hidden]{display:none}
@@ -1122,11 +1122,11 @@ function renderSys(){
 }
 function setView(v){sysEditing=false;S.view=v;save();render();if(v==='sys')$('tabSys').focus({preventScroll:true})}
 const PRINT_SHORT={ort:'Orto',mam:'Mamo'};   /* kraći naslovi kolona na papiru */
-$('sysPrintBtn').onclick=()=>{   /* papirna verzija: ✓ odrađeno, ☐ treba uraditi */
+$('sysPrintBtn').onclick=()=>{   /* papirna verzija: ✓ za svaki pregled koji pacijent ima */
   const all=sysSorted();
   if(!all.length){toast('Nema pacijenata za štampu.');return}
   $('sysPrint').innerHTML=`<h1>Sistematski — ${esc(todayText())}</h1><table><thead><tr><th>Br.</th><th>Satnica</th><th class="pnm">Ime i prezime</th>${EX.map(x=>`<th>${esc(PRINT_SHORT[x[0]]||x[1])}</th>`).join('')}</tr></thead><tbody>`+
-    all.map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.time)}</td><td class="pnm">${r.star?'★ ':''}${esc(r.name)}</td>${EX.map(([k])=>`<td class="pck">${r.ex.includes(k)?(r.done.includes(k)?'✓':'☐'):''}</td>`).join('')}</tr>`).join('')+'</tbody></table>';
+    all.map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.time)}</td><td class="pnm">${r.star?'★ ':''}${esc(r.name)}</td>${EX.map(([k])=>`<td class="pck">${r.ex.includes(k)?'✓':''}</td>`).join('')}</tr>`).join('')+'</tbody></table>';
   window.print();
 };
 window.addEventListener('afterprint',()=>{$('sysPrint').innerHTML=''});
