@@ -1208,6 +1208,16 @@ $('sysGrid').addEventListener('drop',e=>{
   list.splice(i,0,mv);S.sys=list;save();render();
 });
 $('sysGrid').addEventListener('dragend',()=>{sysDrag=null;sysClearDrop()});
+$('sysGrid').addEventListener('keydown',e=>{   /* strelice gore/dole: isto polje u redu iznad/ispod (kao u tabeli) */
+  const t=e.target,f=t.dataset&&t.dataset.sf;
+  if(!f||(e.key!=='ArrowDown'&&e.key!=='ArrowUp')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  let row=t.closest('.sysr');
+  do{row=e.key==='ArrowDown'?row.nextElementSibling:row.previousElementSibling}while(row&&!row.classList.contains('sysr'));
+  const next=row&&row.querySelector(`input[data-sf="${f}"]:not([tabindex="-1"])`);if(!next)return;
+  e.preventDefault();
+  if(f==='time'){const p=parseTime(t.value);if(p&&t.value!==p)t.value=p}   /* kao pri izlasku iz polja: 830 → 08:30 */
+  next.focus();next.setSelectionRange(next.value.length,next.value.length);
+});
 $('sysGrid').addEventListener('keydown',e=>{
   if(e.key!=='Enter'||!e.target.dataset||!e.target.dataset.sf)return;
   e.preventDefault();e.target.blur();render();
