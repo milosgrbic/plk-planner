@@ -1105,10 +1105,11 @@ function renderSys(){
     +(!rows.length&&!sysEditing?`<div class="sysempty">${all.length?'Nema pacijenata koji odgovaraju pretrazi.':'Nema pacijenata. Kliknite „Uredi spisak“ da ih dodate.'}</div>`:'');
 }
 function setView(v){sysEditing=false;S.view=v;save();render();if(v==='sys')$('tabSys').focus({preventScroll:true})}
+const PRINT_SHORT={ort:'Orto',mam:'Mamo'};   /* kraći naslovi kolona na papiru */
 $('sysPrintBtn').onclick=()=>{   /* papirna verzija: ✓ odrađeno, ☐ treba uraditi */
   const all=sysSorted();
   if(!all.length){toast('Nema pacijenata za štampu.');return}
-  $('sysPrint').innerHTML=`<h1>Sistematski — ${esc(todayText())}</h1><table><thead><tr><th>Br.</th><th>Satnica</th><th class="pnm">Ime i prezime</th>${EX.map(x=>`<th>${esc(x[1])}</th>`).join('')}</tr></thead><tbody>`+
+  $('sysPrint').innerHTML=`<h1>Sistematski — ${esc(todayText())}</h1><table><thead><tr><th>Br.</th><th>Satnica</th><th class="pnm">Ime i prezime</th>${EX.map(x=>`<th>${esc(PRINT_SHORT[x[0]]||x[1])}</th>`).join('')}</tr></thead><tbody>`+
     all.map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.time)}</td><td class="pnm">${r.star?'★ ':''}${esc(r.name)}</td>${EX.map(([k])=>`<td class="pck">${r.ex.includes(k)?(r.done.includes(k)?'✓':'☐'):''}</td>`).join('')}</tr>`).join('')+'</tbody></table>';
   window.print();
 };
