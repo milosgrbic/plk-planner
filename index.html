@@ -32,6 +32,20 @@ select{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);bor
 .badge.nb{background:#ffe3b8;color:#8a4b00;cursor:help}
 .x.lt.nbtn:hover{background:#ffe3b8;color:#8a4b00}
 #dlgNote{width:min(480px,92vw)}
+#quickBar{flex:none;display:flex;align-items:center;gap:10px;background:var(--teal);color:#fff;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+#quickBar[hidden]{display:none}
+#quickBar svg{width:16px;height:16px;flex:none}
+#quickChip{position:fixed;z-index:50;pointer-events:none;background:var(--teal);color:#fff;font-weight:600;font-size:13px;padding:5px 11px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.25);transform:translate(14px,14px);white-space:nowrap}
+#quickChip[hidden]{display:none}
+body.quick-pick .ord{cursor:copy}
+.io #keysBtn{padding:7px 10px}
+.io #keysBtn svg{width:18px;height:18px}
+#dlgKeys{width:min(560px,94vw)}
+.klist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;max-height:62vh;overflow:auto;margin:10px 0 14px;padding-right:4px}
+.krow{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:8px}
+.krow b{font:700 15px ui-monospace,Consolas,monospace;color:var(--teal);text-align:center}
+.krow select{padding:6px 8px;font-size:14px}
+@media(max-width:560px){.klist{grid-template-columns:1fr}}
 #dlgGh{width:min(420px,92vw)}
 #dlgGh h4{margin-bottom:14px}
 #dlgGh ol{margin:0 0 14px;padding-left:20px;font-size:13px;color:var(--mute)}
@@ -386,10 +400,11 @@ label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 </aside>
 <main>
   <div class="notice" id="notice" role="alert" hidden><span id="noticeText"></span><button class="btn" id="noticeBtn" type="button" hidden>Osveži podatke</button><button class="x" id="noticeX" type="button" aria-label="Zatvori">×</button></div>
+  <div id="quickBar" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span id="quickText"></span></div>
   <header>
         <div class="hl"><div class="seg" role="tablist" aria-label="Prikaz"><span class="pill" aria-hidden="true"></span><button type="button" role="tab" id="tabOrd" aria-selected="true">Ordinacije</button><button type="button" role="tab" id="tabSys" aria-selected="false">Sistematski</button></div><span class="today" id="today"></span></div>
     <div class="sysctl" id="sysCtl" hidden><div class="search sysq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg><input type="search" id="sysQ" placeholder="Pretraži pacijente…" aria-label="Pretraži pacijente po imenu" autocomplete="off"><button class="qx" id="sysQx" type="button" aria-label="Obriši pretragu" title="Obriši pretragu" hidden>×</button></div><button class="btn" id="sysEditBtn" type="button">Uredi spisak</button><button class="btn ghost" id="sysPrintBtn" type="button" title="Odštampa tabelu Sistematski"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Štampaj plan</button><span class="cnts">Čeka<b id="sysWait">0</b>Završeno<b class="ok" id="sysDone">0</b></span></div>
-    <div class="io"><span class="fstat" id="fileStat" role="status"></span><button class="btn ghost" id="ghBtn" type="button" aria-label="Povezivanje" title="Povezivanje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/></svg></button><button class="btn ghost danger" id="clearBtn" type="button" title="Briše sve unete u prikazu na kome ste (ordinacije ili Sistematski)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Obriši sve</button><button class="btn ghost" id="saveBtn" type="button" title="Sačuva sve (lekare, ordinacije, termine, usluge i holtere) u jednu datoteku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg>Sačuvaj</button><button class="btn ghost" id="loadBtn" type="button" title="Učita ranije sačuvanu datoteku i zameni trenutno stanje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 20h14"/></svg>Učitaj</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div></header>
+    <div class="io"><span class="fstat" id="fileStat" role="status"></span><button class="btn ghost" id="ghBtn" type="button" aria-label="Povezivanje" title="Povezivanje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/></svg></button><button class="btn ghost danger" id="clearBtn" type="button" title="Briše sve unete u prikazu na kome ste (ordinacije ili Sistematski)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Obriši sve</button><button class="btn ghost" id="keysBtn" type="button" aria-label="Slova za brzo dodavanje" title="Slova za brzo dodavanje (F5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button><button class="btn ghost" id="saveBtn" type="button" title="Sačuva sve (lekare, ordinacije, termine, usluge i holtere) u jednu datoteku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg>Sačuvaj</button><button class="btn ghost" id="loadBtn" type="button" title="Učita ranije sačuvanu datoteku i zameni trenutno stanje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 20h14"/></svg>Učitaj</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div></header>
   <div class="sysview" id="sysview">
     <div class="systable"><div class="sysgrid" id="sysGrid"></div></div>
   </div>
@@ -514,9 +529,16 @@ label{font-size:13px;color:var(--mute);display:grid;gap:4px}
   <nav class="inav"><h4 id="infoT">Informacije</h4><ul id="infoList"></ul></nav>
   <section class="ipanel" id="infoPanel" aria-live="polite"></section>
 </dialog>
+<dialog id="dlgKeys">
+  <h4>Brzo dodavanje</h4>
+  <p>F5 uključuje brzo dodavanje. Tada slovo na tastaturi zakači lekara, a klik na ordinaciju ga dodaje.</p>
+  <div class="klist" id="kList"></div>
+  <div class="acts"><button class="btn ghost" id="kCancel" type="button">Otkaži</button><button class="btn" id="kOk" type="button">Sačuvaj</button></div>
+</dialog>
 <dialog id="dlgAsk"><h4 id="aTitle"></h4><p id="aText" style="white-space:pre-line"></p><div class="acts"><button class="btn ghost" id="aNo" type="button">Otkaži</button><button class="btn" id="aYes" type="button">Nastavi</button></div></dialog>
 <div id="tip" role="tooltip"></div>
 <div id="toast" role="status"></div>
+<div id="quickChip" hidden></div>
 <div id="sysPrint"></div>
 
 <script>
@@ -573,6 +595,13 @@ function addRoster(st,seen){   /* lekari dodati u ROSTER posle čuvanja ulaze i 
   return st;
 }
 const withDr=n=>'Dr '+n.replace(/^dr\.?\s+/i,'').trim();   /* „Dr“ se dodaje sam; upisano „dr“/„Dr.“ se ne duplira */
+const DEFAULT_KEYS={O:'Opšta praksa',A:'Aleksandar Andrić',M:'Miloš Kovačević',K:'Kristina Koprivica',G:'Marija Grdinić',E:'Mirjana Elhag',Z:'Dušan Živković',R:'Ljiljana Ristovski',B:'Snežana Blažić',L:'Goran Malenković',I:'Ivan Majdevac',U:'Uroš Milošević',H:'Vladimir Harhaji',N:'Dragan Nikolić',J:'Dimitrije Jeremić',P:'Paunel Popov'};
+function normKeys(k,docs,same){   /* slovo → id lekara; bez sačuvanih slova važe podrazumevana (po imenu) */
+  const ids=new Set(docs.map(d=>d.id)),out={};
+  if(k&&typeof k==='object'&&!Array.isArray(k)){Object.entries(k).forEach(([L,id])=>{L=String(L).toUpperCase();id=same&&same.get(id)||id;if(/^[A-Z]$/.test(L)&&ids.has(id))out[L]=id})}
+  else Object.entries(DEFAULT_KEYS).forEach(([L,n])=>{const d=docs.find(x=>nameKey(x.name)===nameKey(n));if(d)out[L]=d.id});
+  return out;
+}
 const rosterDocs=()=>[...Object.entries(ROSTER).flatMap(([spec,names])=>names.map(n=>({id:uid(),name:'Dr '+n,spec}))),{id:GP_ID,name:'Opšta praksa',spec:GP_SPEC}];
 /* specijalizacije i usluge žive u programu (ROSTER/SERVICES gore), ne u sačuvanim podacima: dopuna se uvek odmah vidi */
 const SPECS=SPEC_ORDER.map(name=>({name,services:SERVICES[name]||[]}));
@@ -1120,7 +1149,7 @@ function renderSys(){
   $('sysGrid').innerHTML=head+rows.map((r,i)=>sysRowHtml(r,i)).join('')+(sysEditing&&S.sys.length<SYS_MAX?sysRowHtml(null):'')
     +(!rows.length&&!sysEditing?`<div class="sysempty">${all.length?'Nema pacijenata koji odgovaraju pretrazi.':'Nema pacijenata. Kliknite „Uredi spisak“ da ih dodate.'}</div>`:'');
 }
-function setView(v){sysEditing=false;S.view=v;save();render();if(v==='sys')$('tabSys').focus({preventScroll:true})}
+function setView(v){sysEditing=false;if(v==='sys'&&quickOn)setQuick(false);S.view=v;save();render();if(v==='sys')$('tabSys').focus({preventScroll:true})}
 const PRINT_SHORT={ort:'Orto',mam:'Mamo'};   /* kraći naslovi kolona na papiru */
 $('sysPrintBtn').onclick=()=>{   /* papirna verzija: ✓ za svaki pregled koji pacijent ima */
   const all=sysSorted();
@@ -1246,7 +1275,7 @@ function saveFile(){
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   toast('Sačuvano u datoteku '+a.download);
 }
-const filePayload=()=>({app:'ordination-planner',version:2,savedAt:new Date().toISOString(),data:{docs:S.docs,shifts:S.shifts,holters:S.holters,scopes:S.scopes,sys:S.sys,rosterSeen:S.rosterSeen}});
+const filePayload=()=>({app:'ordination-planner',version:2,savedAt:new Date().toISOString(),data:{docs:S.docs,shifts:S.shifts,holters:S.holters,scopes:S.scopes,sys:S.sys,keys:S.keys,rosterSeen:S.rosterSeen}});
 
 /* ---- automatsko čuvanje na GitHub-u: grana „podaci“ uvek ima samo jedan zapis (bez istorije) ---- */
 const GH_REPO='milosgrbic/plk-planner',GH_BRANCH='podaci',GH_FILE='plan.json',GH_KEY=KEY+'-gh';
@@ -1337,7 +1366,7 @@ async function ghRead(){   /* vraća {state,savedAt}, {locked:true} ako se ne mo
   if(!raw||raw.app!=='ordination-planner'||!raw.data)throw new Error('Sačuvani plan nije ispravan.');
   return {state:normalizeState(raw.data).state,savedAt:Date.parse(raw.savedAt)||0};
 }
-const sameData=(a,b)=>['docs','shifts','holters','scopes','sys'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]));
+const sameData=(a,b)=>['docs','shifts','holters','scopes','sys','keys'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]));
 function useState(n,at){S={...n,view:S.view,dockOpen:S.dockOpen};save();fillSpecSelect();render();clearTimeout(ghTimer);ghPending=false;ghAt=new Date(at||Date.now());ghStat()}   /* podaci su upravo došli sa GitHub-a: ne šalju se nazad */
 async function ghSync(){   /* pri otvaranju: noviji podaci (GitHub ili pregledač) pobeđuju */
   ghBusy=true;ghStat();let f;
@@ -1427,8 +1456,68 @@ $('infoBtn').onclick=()=>{renderInfo();$('dlgInfo').showModal();const b=$('infoL
 $('infoList').onclick=e=>{const b=e.target.closest('[data-info]');if(b){infoSel=+b.dataset.info;renderInfo();$('infoList').querySelector(`[data-info="${infoSel}"]`).focus()}};
 $('dlgInfo').addEventListener('click',e=>{if(e.target===$('dlgInfo'))$('dlgInfo').close()});   /* klik pored prozora ga zatvara */
 
+/* ---- brzo dodavanje: F5 uključuje/isključuje, slovo zakači lekara, klik na ordinaciju ga dodaje ---- */
+let quickOn=false,quickDoc=null;
+const LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+function setQuick(on){
+  quickOn=on;if(!on)quickPick(null);
+  $('quickBar').hidden=!on;renderQuickBar();
+}
+function renderQuickBar(){
+  const d=quickDoc&&doc(quickDoc);
+  $('quickText').innerHTML=d?`Izabran: <b>${esc(slotName({doc:d.id}))}</b> — kliknite ordinaciju (Esc otkazuje).`:'<b>Brzo dodavanje je uključeno.</b> Pritisnite slovo lekara, pa kliknite ordinaciju. F5 isključuje.';
+}
+function quickPick(id){
+  quickDoc=id;document.body.classList.toggle('quick-pick',!!id);
+  const c=$('quickChip');c.hidden=!id;if(id)c.textContent=slotName({doc:id});
+  if(!id)document.querySelectorAll('.ord.over').forEach(x=>x.classList.remove('over'));
+  renderQuickBar();
+}
+document.addEventListener('keydown',e=>{
+  const typing=e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]');
+  if(e.key==='F5'&&!e.ctrlKey&&!e.shiftKey&&!e.metaKey&&!e.altKey){   /* Ctrl+F5 i dalje osvežava stranicu */
+    e.preventDefault();if(document.querySelector('dialog[open]'))return;
+    if(!quickOn&&S.view==='sys')setView('ord');
+    setQuick(!quickOn);return;
+  }
+  if(!quickOn||typing||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return;
+  if(e.key==='Escape'){if(quickDoc){e.preventDefault();quickPick(null)}return}
+  const L=e.key.length===1?e.key.toUpperCase():'';if(!LETTERS.includes(L))return;
+  e.preventDefault();
+  const id=S.keys[L];
+  if(id&&doc(id))quickPick(id);else toast(`Slovo ${L} nije dodeljeno nijednom lekaru (munjica gore desno).`);
+});
+document.addEventListener('mousemove',e=>{
+  if(!quickDoc)return;
+  const c=$('quickChip');c.style.left=e.clientX+'px';c.style.top=e.clientY+'px';
+  const o=e.target.closest&&e.target.closest('.ord');
+  document.querySelectorAll('.ord.over').forEach(x=>x!==o&&x.classList.remove('over'));
+  if(o)o.classList.add('over');
+});
+document.addEventListener('click',e=>{   /* u fazi hvatanja: klik na ordinaciju ne otvara ništa drugo u njoj */
+  if(!quickDoc)return;
+  const o=e.target.closest&&e.target.closest('.ord');if(!o)return;
+  e.preventDefault();e.stopPropagation();
+  const id=quickDoc;quickPick(null);openDlg({doc:id,ord:+o.dataset.ord});
+},true);
+/* munjica: koje slovo je kom lekaru dodeljeno */
+function docOptions(sel){
+  const g=SPEC_ORDER.map(sp=>[sp,S.docs.filter(d=>d.spec===sp).sort((a,b)=>a.name.localeCompare(b.name,'sr'))]).filter(x=>x[1].length);
+  const other=S.docs.filter(d=>!SPEC_ORDER.includes(d.spec));if(other.length)g.push(['Ostali',other]);
+  return '<option value="">—</option>'+g.map(([sp,ds])=>`<optgroup label="${esc(sp)}">${ds.map(d=>`<option value="${d.id}"${d.id===sel?' selected':''}>${esc(d.name)}</option>`).join('')}</optgroup>`).join('');
+}
+$('keysBtn').onclick=()=>{
+  $('kList').innerHTML=LETTERS.map(L=>`<label class="krow"><b>${L}</b><select data-key="${L}" aria-label="Lekar za slovo ${L}">${docOptions(S.keys[L]&&doc(S.keys[L])?S.keys[L]:'')}</select></label>`).join('');
+  $('dlgKeys').showModal();
+};
+$('kCancel').onclick=()=>$('dlgKeys').close();
+$('kOk').onclick=()=>{
+  const k={};$('kList').querySelectorAll('select').forEach(s=>{if(s.value)k[s.dataset.key]=s.value});
+  S.keys=k;save();$('dlgKeys').close();toast('Slova za brzo dodavanje su sačuvana.');
+};
+
 /* Enter confirms the open dialog (unless focus is on a button, which then does its own thing) */
-const PRIMARY={dlgGh:'ghOk',dlgSwap:'swSwap',dlgSk:'skOk',dlg:'dOk',dlgLate:'lOk',dlgHol:'hOk',dlgSlotSvc:'ssOk',dlgAsk:'aYes'};
+const PRIMARY={dlgKeys:'kOk',dlgGh:'ghOk',dlgSwap:'swSwap',dlgSk:'skOk',dlg:'dOk',dlgLate:'lOk',dlgHol:'hOk',dlgSlotSvc:'ssOk',dlgAsk:'aYes'};
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.isComposing||!e.target.closest)return;
   const d=e.target.closest('dialog'),id=d&&PRIMARY[d.id];
@@ -1501,11 +1590,13 @@ function normalizeState(d){
     const o={id,n,time,name,ex,done};if(x.star)o.star=true;sys.push(o);
   });
   const seen=Array.isArray(d.rosterSeen)?d.rosterSeen.filter(k=>typeof k==='string'):null;
-  return {state:addRoster({docs,shifts,holters,scopes,sys,view:d.view==='sys'?'sys':'ord',dockOpen:!!d.dockOpen},seen),skipped,hasSys};
+  const st=addRoster({docs,shifts,holters,scopes,sys,view:d.view==='sys'?'sys':'ord',dockOpen:!!d.dockOpen},seen);st.keys=normKeys(d.keys,st.docs,same);
+  return {state:st,skipped,hasSys};
 }
-function loadStored(){
+function loadStored(){   /* prazan plan dobija podrazumevana slova (normKeys bez sačuvanih) */
   try{const r=localStorage.getItem(KEY);if(r)return normalizeState(JSON.parse(r)).state}catch(e){}
-  return {docs:rosterDocs(),shifts:[],holters:[],scopes:[],sys:[],view:'ord',dockOpen:false,rosterSeen:ROSTER_KEYS()};
+  const docs=rosterDocs();
+  return {docs,shifts:[],holters:[],scopes:[],sys:[],view:'ord',dockOpen:false,rosterSeen:ROSTER_KEYS(),keys:normKeys(null,docs)};
 }
 $('saveBtn').onclick=saveFile;
 $('loadBtn').onclick=()=>$('loadFile').click();
