@@ -32,7 +32,9 @@ select{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);bor
 .badge.nb{background:#ffe3b8;color:#8a4b00;cursor:help}
 .x.lt.nbtn:hover{background:#ffe3b8;color:#8a4b00}
 #dlgNote{width:min(480px,92vw)}
-#quickBar{flex:none;display:flex;align-items:center;gap:10px;background:var(--teal);color:#fff;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+#quickBar{flex:1 1 0;min-width:0;align-self:flex-start;display:flex;align-items:center;gap:8px;height:38px;background:var(--teal);color:#fff;border-radius:999px;padding:0 14px;font-size:13px;margin-top:2px}
+#quickBar #quickText{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-size:13px}
+body.quick .fstat{display:none}   /* dok je brzo dodavanje uključeno, traka dobija mesto statusa čuvanja */
 #quickBar[hidden]{display:none}
 #quickBar svg{width:16px;height:16px;flex:none}
 #quickChip{position:fixed;z-index:50;pointer-events:none;background:var(--teal);color:#fff;font-weight:600;font-size:13px;padding:5px 11px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.25);transform:translate(14px,14px);white-space:nowrap}
@@ -41,7 +43,7 @@ body.quick-pick .ord{cursor:copy}
 .io #keysBtn{padding:7px 10px}
 .io #keysBtn svg{width:18px;height:18px}
 #dlgKeys{width:min(560px,94vw)}
-.klist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;max-height:62vh;overflow:auto;margin:10px 0 14px;padding-right:4px}
+.klist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;max-height:62vh;overflow:auto;margin:6px 0 10px;padding:4px 6px 4px 4px}
 .krow{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:8px}
 .krow b{font:700 15px ui-monospace,Consolas,monospace;color:var(--teal);text-align:center}
 .krow select{padding:6px 8px;font-size:14px}
@@ -56,6 +58,8 @@ body.quick-pick .ord{cursor:copy}
 .io #ghBtn svg{width:20px;height:20px}
 #ghBtn.on{color:var(--teal);border-color:var(--teal);background:var(--tealbg)}
 .today{display:block;margin-top:2px;font-size:14px;font-weight:700;color:var(--teal)}
+.hl{display:flex;flex-direction:column;align-items:center;gap:7px}
+.hl .today{margin:0;line-height:1.2}
 #ntDel{margin-right:auto}
 .ta{position:relative}
 #ntText{padding-bottom:26px}
@@ -400,9 +404,9 @@ label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 </aside>
 <main>
   <div class="notice" id="notice" role="alert" hidden><span id="noticeText"></span><button class="btn" id="noticeBtn" type="button" hidden>Osveži podatke</button><button class="x" id="noticeX" type="button" aria-label="Zatvori">×</button></div>
-  <div id="quickBar" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span id="quickText"></span></div>
   <header>
         <div class="hl"><div class="seg" role="tablist" aria-label="Prikaz"><span class="pill" aria-hidden="true"></span><button type="button" role="tab" id="tabOrd" aria-selected="true">Ordinacije</button><button type="button" role="tab" id="tabSys" aria-selected="false">Sistematski</button></div><span class="today" id="today"></span></div>
+    <div id="quickBar" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span id="quickText"></span></div>
     <div class="sysctl" id="sysCtl" hidden><div class="search sysq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg><input type="search" id="sysQ" placeholder="Pretraži pacijente…" aria-label="Pretraži pacijente po imenu" autocomplete="off"><button class="qx" id="sysQx" type="button" aria-label="Obriši pretragu" title="Obriši pretragu" hidden>×</button></div><button class="btn" id="sysEditBtn" type="button">Uredi spisak</button><button class="btn ghost" id="sysPrintBtn" type="button" title="Odštampa tabelu Sistematski"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Štampaj plan</button><span class="cnts">Čeka<b id="sysWait">0</b>Završeno<b class="ok" id="sysDone">0</b></span></div>
     <div class="io"><span class="fstat" id="fileStat" role="status"></span><button class="btn ghost" id="ghBtn" type="button" aria-label="Povezivanje" title="Povezivanje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/></svg></button><button class="btn ghost danger" id="clearBtn" type="button" title="Briše sve unete u prikazu na kome ste (ordinacije ili Sistematski)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Obriši sve</button><button class="btn ghost" id="keysBtn" type="button" aria-label="Slova za brzo dodavanje" title="Slova za brzo dodavanje (F5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button><button class="btn ghost" id="saveBtn" type="button" title="Sačuva sve (lekare, ordinacije, termine, usluge i holtere) u jednu datoteku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg>Sačuvaj</button><button class="btn ghost" id="loadBtn" type="button" title="Učita ranije sačuvanu datoteku i zameni trenutno stanje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 20h14"/></svg>Učitaj</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div></header>
   <div class="sysview" id="sysview">
@@ -1457,19 +1461,20 @@ $('infoList').onclick=e=>{const b=e.target.closest('[data-info]');if(b){infoSel=
 $('dlgInfo').addEventListener('click',e=>{if(e.target===$('dlgInfo'))$('dlgInfo').close()});   /* klik pored prozora ga zatvara */
 
 /* ---- brzo dodavanje: F5 uključuje/isključuje, slovo zakači lekara, klik na ordinaciju ga dodaje ---- */
-let quickOn=false,quickDoc=null;
+let quickOn=false,quickDoc=null,mouseX=0,mouseY=0;
 const LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 function setQuick(on){
   quickOn=on;if(!on)quickPick(null);
-  $('quickBar').hidden=!on;renderQuickBar();
+  $('quickBar').hidden=!on;document.body.classList.toggle('quick',on);renderQuickBar();
 }
 function renderQuickBar(){
   const d=quickDoc&&doc(quickDoc);
-  $('quickText').innerHTML=d?`Izabran: <b>${esc(slotName({doc:d.id}))}</b> — kliknite ordinaciju (Esc otkazuje).`:'<b>Brzo dodavanje je uključeno.</b> Pritisnite slovo lekara, pa kliknite ordinaciju. F5 isključuje.';
+  $('quickText').innerHTML=d?`<b>${esc(slotName({doc:d.id}))}</b> · kliknite ordinaciju · Esc otkazuje`:'<b>Brzo dodavanje je uključeno</b> · slovo, pa klik na ordinaciju · F5 isključuje';
+  $('quickBar').title=d?'Kliknite ordinaciju u koju se dodaje lekar. Esc otkazuje izbor.':'Pritisnite slovo lekara, pa kliknite ordinaciju. F5 isključuje brzo dodavanje.';
 }
 function quickPick(id){
   quickDoc=id;document.body.classList.toggle('quick-pick',!!id);
-  const c=$('quickChip');c.hidden=!id;if(id)c.textContent=slotName({doc:id});
+  const c=$('quickChip');c.hidden=!id;if(id){c.textContent=slotName({doc:id});c.style.left=mouseX+'px';c.style.top=mouseY+'px'}
   if(!id)document.querySelectorAll('.ord.over').forEach(x=>x.classList.remove('over'));
   renderQuickBar();
 }
@@ -1488,6 +1493,7 @@ document.addEventListener('keydown',e=>{
   if(id&&doc(id))quickPick(id);else toast(`Slovo ${L} nije dodeljeno nijednom lekaru (munjica gore desno).`);
 });
 document.addEventListener('mousemove',e=>{
+  mouseX=e.clientX;mouseY=e.clientY;
   if(!quickDoc)return;
   const c=$('quickChip');c.style.left=e.clientX+'px';c.style.top=e.clientY+'px';
   const o=e.target.closest&&e.target.closest('.ord');
