@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planer ordinacija</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path fill='%234aaadd' d='M32 58C14 44 4 34 4 21 4 12 11 6 19 6c6 0 10 3 13 8 3-5 7-8 13-8 8 0 15 6 15 15 0 13-10 23-28 37z'/><path fill='%23fff' d='M28 20h8v8h8v8h-8v8h-8v-8h-8v-8h8z'/></svg>">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{--bg:#e8edeb;--panel:#fbfcfb;--ink:#1b2a2c;--mute:#667679;--line:#d2dbd9;--teal:#0d6a6d;--tealbg:#d8ebe9;--warn:#b93d0b}
 *{box-sizing:border-box}
@@ -252,7 +254,7 @@ aside{position:relative;z-index:3}
   #ordPrint h1{font:700 20px "Segoe UI",system-ui,sans-serif;margin:0 0 8px}
   #ordPrint .ogrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:8px}
   #ordPrint .obox{border:1px solid #222;break-inside:avoid}
-  #ordPrint .obox h2{display:flex;justify-content:space-between;margin:0;padding:2px 7px;font:700 14px "Segoe UI",system-ui,sans-serif;background:#e8e8e8;border-bottom:1px solid #222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #ordPrint .obox h2{display:flex;justify-content:space-between;margin:0;padding:2px 7px;font:700 14px "Segoe UI",system-ui,sans-serif;background:#4aaadd;color:#fff;border-bottom:1px solid #222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #ordPrint .obox h2 em{font-style:normal;font-weight:400}
   #ordPrint .orow{padding:2px 7px;line-height:1.25;border-bottom:1px solid #bbb}
   #ordPrint .orow:last-child{border-bottom:0}
@@ -1050,8 +1052,8 @@ function exportPDF(noteText,withNotes){
   };
   const DC=[['Vreme',COL.t],['Lekar',COL.d],['Specijalnost',COL.s],['Kašnjenje',COL.l]];
   const head=(name,cont,cols)=>{
-    g.fillStyle='#d8ebe9';g.fillRect(M,y,W-2*M,58);
-    font('600',28);g.fillStyle='#0d6a6d';g.fillText(fit(name+(cont?' (nastavak)':''),W-2*M-32),M+16,y+39);
+    g.fillStyle='#4aaadd';g.fillRect(M,y,W-2*M,58);
+    font('600',28);g.fillStyle='#fff';g.fillText(fit(name+(cont?' (nastavak)':''),W-2*M-32),M+16,y+39);
     y+=cols.length?102:84;font('400',20);g.fillStyle='#667679';
     cols.forEach(([l,x])=>g.fillText(l,x,y));if(cols.length)y+=20;
   };
