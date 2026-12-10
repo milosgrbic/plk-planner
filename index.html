@@ -1498,13 +1498,7 @@ const printOrd=()=>{
   const note=(pdfNoteText||'').trim();
   const boxes=ORDS.map((name,i)=>{
     const sl=S.shifts.filter(s=>s.ord===i).sort((a,b)=>a.start.localeCompare(b.start));
-    const rows=sl.map(s=>{
-      const d=doc(s.doc),cnt=new Map();(s.svcs||[]).forEach(v=>cnt.set(v.name,(cnt.get(v.name)||0)+1));
-      const sv=[...cnt].map(([n,c])=>c>1?`${n} ×${c}`:n).join(', ');
-      const sub=sv?'Usluge: '+esc(sv):'';
-      return `<div class="orow${s.done?' odone':''}"><div><span class="ot">${s.start}–${s.end}</span> <span class="on">${esc(slotName(s))}</span></div>`+
-        (sub||s.late?`<div class="os">${sub}${s.late?`<span class="olate">kasni ${s.late} min</span>`:''}</div>`:'')+(s.note?`<div class="onote">${esc(s.note)}</div>`:'')+'</div>';
-    }).join('');
+    const rows=sl.map(s=>`<div class="orow"><span class="ot">${s.start}–${s.end}</span> <span class="on">${esc(slotName(s))}</span></div>`).join('');
     return `<section class="obox"><h2><span>${esc(name)}</span><em>${sl.length||''}</em></h2>${rows||'<div class="oempty">—</div>'}</section>`;
   }).join('');
   const hs=[...S.holters].sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));
