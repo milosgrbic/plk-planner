@@ -246,15 +246,15 @@ aside{position:relative;z-index:3}
 .io #ordPrintBtn svg{width:18px;height:18px}
 @media print{
   @page{size:A4 landscape;margin:0}  /* bez margina pregledač ne ispisuje adresu, datum ni broj strane */
-  #sysPrint,#ordPrint{padding:10mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  #sysPrint,#ordPrint{padding:10mm 12mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
   #sysPrint:empty,#ordPrint:empty{display:none!important}
   body{display:block;background:#fff;height:auto}
   body>*:not(#sysPrint):not(#ordPrint){display:none!important}
   #ordPrint{display:block;font:13px/1.3 "Segoe UI",system-ui,sans-serif;color:#000}
   #ordPrint h1{font:700 20px "Segoe UI",system-ui,sans-serif;margin:0 0 8px}
   #ordPrint .ogrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:8px}
-  #ordPrint .obox{border:1px solid #222;break-inside:avoid}
-  #ordPrint .obox h2{display:flex;justify-content:space-between;margin:0;padding:2px 7px;font:700 14px "Segoe UI",system-ui,sans-serif;background:#4aaadd;color:#fff;border-bottom:1px solid #222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #ordPrint .obox{border:1.5px solid #000;break-inside:avoid}
+  #ordPrint .obox h2{display:flex;justify-content:space-between;margin:0;padding:2px 7px;font:700 14px "Segoe UI",system-ui,sans-serif;background:#4aaadd;color:#fff;border-bottom:1.5px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #ordPrint .obox h2 em{font-style:normal;font-weight:400}
   #ordPrint .orow{padding:2px 7px;line-height:1.25;border-bottom:1px solid #bbb}
   #ordPrint .orow:last-child{border-bottom:0}
@@ -270,8 +270,12 @@ aside{position:relative;z-index:3}
   #ordPrint .otabs>div:only-child{grid-column:1/-1}
   
   #ordPrint h3{font:700 16px "Segoe UI",system-ui,sans-serif;margin:0 0 4px}
-  #ordPrint table{width:100%;border-collapse:separate;border-spacing:0;border-top:1px solid #222;border-left:1px solid #222}
-  #ordPrint th,#ordPrint td{border-right:1px solid #222;border-bottom:1px solid #222;padding:3px 5px;text-align:center;font-size:12.5px}
+  #ordPrint table{width:100%;border-collapse:separate;border-spacing:0}
+  #ordPrint tr>*:first-child,#sysPrint tr>*:first-child{border-left:1.5px solid #000!important}
+  #ordPrint thead th,#sysPrint thead th{border-top:1.5px solid #000!important}
+  #ordPrint tr>*:last-child,#sysPrint tr>*:last-child{border-right:1.5px solid #000!important}
+  #ordPrint tbody tr:last-child>*,#sysPrint tbody tr:last-child>*{border-bottom:1.5px solid #000!important}
+  #ordPrint th,#ordPrint td{border-right:1px solid #333;border-bottom:1px solid #333;padding:3px 5px;text-align:center;font-size:12.5px}
   #ordPrint th{font-size:9.5px!important;text-transform:uppercase;background:#e8e8e8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #ordPrint .pl{text-align:left}
   #ordPrint .pw{width:52px}
@@ -279,11 +283,11 @@ aside{position:relative;z-index:3}
   #ordPrint tr{break-inside:avoid}
   #sysPrint{display:block;font:11px/1.3 "Segoe UI",system-ui,sans-serif;color:#000}
   #sysPrint h1{font:700 16px "Segoe UI",system-ui,sans-serif;margin:0 0 8px}
-  #sysPrint table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;border-top:1px solid #222;border-left:1px solid #222}
+  #sysPrint table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
   #sysPrint th:nth-child(1){width:28px}
   #sysPrint th:nth-child(2){width:48px}
   #sysPrint th.pnm{width:24%}
-  #sysPrint th,#sysPrint td{border:0;border-right:1px solid #222;border-bottom:1px solid #222;padding:5px 3px;text-align:center;height:22px}
+  #sysPrint th,#sysPrint td{border:0;border-right:1px solid #333;border-bottom:1px solid #333;padding:5px 3px;text-align:center;height:22px}
   #sysPrint th{font-size:9px;text-transform:uppercase;background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #sysPrint .pnm{text-align:left}
   #sysPrint .pck{font-size:16px;font-weight:700;line-height:1}
@@ -1501,7 +1505,7 @@ const printOrd=()=>{
   const boxes=ORDS.map((name,i)=>{
     const sl=S.shifts.filter(s=>s.ord===i).sort((a,b)=>a.start.localeCompare(b.start));
     const rows=sl.map(s=>`<div class="orow"><span class="ot">${s.start}–${s.end}</span> <span class="on">${esc(slotName(s))}</span></div>`).join('');
-    return `<section class="obox"><h2><span>${esc(name)}</span><em>${sl.length||''}</em></h2>${rows||'<div class="oempty">—</div>'}</section>`;
+    return `<section class="obox"><h2><span>${esc(name)}</span></h2>${rows||'<div class="oempty">—</div>'}</section>`;
   }).join('');
   const hs=[...S.holters].sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));
   const sc=[...S.scopes].sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));
