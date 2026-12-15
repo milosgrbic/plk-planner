@@ -1171,9 +1171,9 @@ function sysSorted(){
   return [...S.sys].sort((a,b)=>sysFin(a)-sysFin(b)||idx.get(a.id)-idx.get(b.id));
 }
 const STAR=r=>`<button type="button" class="sstar${r.star?' on':''}" data-sstar="${r.id}" data-tip="${r.star?'Ukloni oznaku':'Označi pacijenta'}" aria-label="Označi pacijenta" aria-pressed="${!!r.star}"><svg viewBox="0 0 24 24" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9-4.3-4.1 5.9-.8z"/></svg></button>`;
-function sysRowHtml(r,i){   /* r === null: prazan red za novog pacijenta (samo u modu uređivanja) */
+function sysRowHtml(r,i,ex=EX){   /* r === null: prazan red za novog pacijenta (samo u modu uređivanja) */
   const ed=sysEditing,b=!r;r=r||{id:'',n:'',time:'',name:'',ex:[],done:[]};const f=!b&&sysFin(r),ro=ed?'':' readonly tabindex="-1"';
-  const cells=EX.map(([k,l])=>{
+  const cells=ex.map(([k,l])=>{
     const has=r.ex.includes(k),dn=r.done.includes(k);
     const tip=ed?(has?'Ukloni pregled: '+l:'Dodaj pregled: '+l):has?(dn?'Odrađeno: '+l+' (klik poništava)':l+': klik označava kao odrađeno'):'';
     return `<button type="button" class="exc${has?' has':''}${has&&dn&&!ed?' dn2':''}" data-exr="${r.id}" data-exk="${k}"${tip?` data-tip="${esc(tip)}"`:''}${!ed&&!has?' disabled tabindex="-1"':''} aria-label="${esc(l)}" aria-pressed="${has&&dn}">${has?CHK:''}</button>`}).join('');
@@ -1191,9 +1191,12 @@ function renderSys(){
   $('sysWait').textContent=all.length-fin;$('sysDone').textContent=fin;
   $('sysEditBtn').textContent=sysEditing?'Gotovo':'Uredi spisak';
   $('sysGrid').classList.toggle('sedit',sysEditing);
+  const vis=sysEditing?EX:EX.filter(([k])=>S.sys.some(r=>r.ex.includes(k)));   /* u pregledu se kriju kolone bez ijednog pacijenta tog dana */
+  $('sysGrid').style.setProperty('--cols',`22px 44px 62px 26px minmax(110px,1fr)${vis.length?` repeat(${vis.length},minmax(58px,84px))`:''} 30px`);
+  $('sysGrid').style.minWidth=(352+vis.length*58)+'px';
   const hb=(k,l,c)=>`<span${c?` class="${c}"`:''}><button type="button" class="sorth" data-ssort="${k}" data-tip="Poređaj od najmanjeg: ${l}">${l}</button></span>`;
-  const head='<div class="sysh"><span></span>'+hb('n','Br.')+hb('time','Satnica')+'<span></span>'+hb('name','Ime i prezime','l')+EX.map(([k,l])=>`<span><button type="button" class="sorth" data-ssort="${k}" data-tip="Poređaj od najmanjeg: ${l}"><span class="lf">${l}</span><span class="ls">${EX_SHORT[k]||l}</span></button></span>`).join('')+'<span></span></div>';
-  $('sysGrid').innerHTML=head+rows.map((r,i)=>sysRowHtml(r,i)).join('')+(sysEditing&&S.sys.length<SYS_MAX?sysRowHtml(null):'')
+  const head='<div class="sysh"><span></span>'+hb('n','Br.')+hb('time','Satnica')+'<span></span>'+hb('name','Ime i prezime','l')+vis.map(([k,l])=>`<span><button type="button" class="sorth" data-ssort="${k}" data-tip="Poređaj od najmanjeg: ${l}"><span class="lf">${l}</span><span class="ls">${EX_SHORT[k]||l}</span></button></span>`).join('')+'<span></span></div>';
+  $('sysGrid').innerHTML=head+rows.map((r,i)=>sysRowHtml(r,i,vis)).join('')+(sysEditing&&S.sys.length<SYS_MAX?sysRowHtml(null):'')
     +(!rows.length&&!sysEditing?`<div class="sysempty">${all.length?'Nema pacijenata koji odgovaraju pretrazi.':'Nema pacijenata. Kliknite „Uredi spisak“ da ih dodate.'}</div>`:'');
 }
 function setView(v){sysEditing=false;if(v==='sys'&&quickOn)setQuick(false);S.view=v;save();render();if(v==='sys')$('tabSys').focus({preventScroll:true})}
