@@ -321,7 +321,9 @@ aside{position:relative;z-index:3}
 .sorth:hover{background:var(--tealbg);color:var(--teal)}
 .sysh span.l .sorth{margin-left:-6px}
 .systable{flex:1;min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
-.sysgrid{--cols:22px 44px 62px 26px minmax(110px,1fr) repeat(10,minmax(66px,84px)) 30px;min-width:1040px}
+.sysh .ls{display:none}
+@media (max-width:1700px){.sysh .lf{display:none}.sysh .ls{display:inline}}
+.sysgrid{--cols:22px 44px 62px 26px minmax(110px,1fr) repeat(11,minmax(58px,84px)) 30px;min-width:990px}
 .sysh,.sysr{display:grid;grid-template-columns:var(--cols);gap:4px;align-items:center;padding:5px 8px}
 .sysh{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:2px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);padding-top:10px;padding-bottom:8px}
 .sysh span{text-align:center}
@@ -618,8 +620,9 @@ const SERVICES={'Hirurg':['MHI'],'Vaskularni hirurg':['MHI'],'Kardiolog':['Test 
 const ORDS=Array.from({length:8},(_,i)=>'Ordinacija '+(i+1));
 const WORK_FROM='07:00',WORK_TO='21:00';
 const BEDS=4;
-const EX=[['uro','Urolog'],['int','Internista'],['ops','Opšta'],['rad','Radiolog'],['gin','Ginekolog'],['fiz','Fizijatar'],['der','Dermatolog'],['ort','Ortorejter'],['rtg','RTG'],['mam','Mamografija']];   /* pregledi u Sistematskom */
+const EX=[['uro','Urolog'],['int','Internista'],['ops','Opšta'],['rad','Radiolog'],['gin','Ginekolog'],['fiz','Fizijatar'],['der','Dermatolog'],['pul','Pulmolog'],['ort','Ortorejter'],['rtg','RTG'],['mam','Mamografija']];   /* pregledi u Sistematskom */
 const EXK=EX.map(x=>x[0]);
+const EX_SHORT={int:'Intern.',rad:'Radiol.',gin:'Ginek.',fiz:'Fizijat.',der:'Derm.',pul:'Pulmo',ort:'Orto',mam:'Mamo'};   /* kraći naslovi kolona na užem ekranu */
 const SYS_MAX=99;
 const NOTE_MAX=500;   /* najviše znakova u napomeni uz termin */
 const noTime=t=>t==='00:00';                 /* holteri/skopije: 00:00 znači da vreme nije određeno */
@@ -691,7 +694,7 @@ function render(){
       const bd=(s.late?`<button class="badge" data-late="${s.id}" title="Izmeni kašnjenje">Kasni ${s.late} min</button>`:'')+(sv.length?`<button class="badge svb" data-svcs="${s.id}" data-tip="${esc(sv.map(v=>v.name+' — '+v.time).join('\n'))}" aria-label="Usluge u terminu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>${sv.length} ${plSvc(sv.length)}</button>`:'')+(s.note?`<button class="badge nb" data-note="${s.id}" data-tip="${esc(s.note)}" aria-label="Napomena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Napomena</button>`:'')+(cl.length?`<span class="badge cl" data-tip="${esc('Preklapa se sa:\n'+cl.map(x=>slotName(x)+' '+x.start+'–'+x.end).join('\n'))}">Preklapanje</span>`:'');
       return `<div class="slot${s.late?' late':''}${s.done?' done':''}${cl.length?' clash':''}" draggable="true" data-shift="${s.id}"><button class="tm" data-edit="${s.id}" title="Promeni vreme">${s.start}–${s.end}</button><div class="acts2"><button class="x lt" data-svcs="${s.id}" title="Dodaj uslugu" aria-label="Dodaj uslugu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></button><button class="x lt nbtn" data-note="${s.id}" title="${s.note?'Izmeni napomenu':'Dodaj napomenu'}" aria-label="Napomena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button><button class="x lt" data-late="${s.id}" title="Dodaj kašnjenje" aria-label="Dodaj kašnjenje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><button class="x lt${s.done?' on':''}" data-fin="${s.id}" title="${s.done?'Vrati u nezavršeno':'Završi termin'}" aria-label="${s.done?'Vrati u nezavršeno':'Završi termin'}" aria-pressed="${s.done?'true':'false'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg></button><button class="x" data-delshift="${s.id}" title="Ukloni iz ordinacije" aria-label="Ukloni">×</button></div><div class="nm"><b>${esc(d.name)}</b>${d.id===GP_ID?`<small class="gpn${s.gp?' set':''}">${s.gp?esc(s.gp):'Lekar nije dodeljen'}</small>`:`<small>${esc(d.spec||'')}</small>`}${bd?`<div class="bdgs">${bd}</div>`:''}</div></div>`}).join('')
       :'<div class="hint">Prevucite lekara ovde</div>'}</div></section>`}).join('');
-  const hs=[...S.holters].sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));
+  const hs=[...S.holters].sort((a,b)=>!!a.done-!!b.done||tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));   /* odrađeni idu na dno */
   $('holCount').textContent=hs.length;
   $('holList').innerHTML=hs.length?hs.map(h=>`<div class="hrow${h.done?' done':''}"><input type="checkbox" class="dn" data-holdone="${h.id}"${h.done?' checked':''} aria-label="Holter je odrađen" title="Odrađeno"><button class="tm${noTime(h.time)?' nt':''}" data-holedit="${h.id}" title="Izmeni">${showT(h.time)}</button><div class="hn"><button class="pn" data-holedit="${h.id}" title="Izmeni">${esc(h.name)}</button>${h.cardio?`<small>Kardiolog: ${esc(h.cardio)}</small>`:''}</div><div class="tags">${h.ekg?'<span class="tg">EKG</span>':''}${h.ta?'<span class="tg">TA</span>':''}<span class="tg ${h.action}">${h.action==='stavlja'?'Stavlja':'Skida'}</span></div><button class="x" data-holdel="${h.id}" title="Ukloni pacijenta" aria-label="Ukloni pacijenta">×</button></div>`).join(''):'<div class="hint">Još nema pacijenata za holtere.</div>';
   renderScopes();
@@ -959,7 +962,7 @@ let skId=null;
 const bedsFree=()=>BEDS-S.scopes.filter(x=>x.up&&!x.down).length;
 const scopeLabel=x=>{const a=[];if(x.colo)a.push('Kolonoskopija');if(x.gastro)a.push('Gastroskopija');return a.join(' + ')};
 function renderScopes(){
-  const sc=[...S.scopes].sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));
+  const sc=[...S.scopes].sort((a,b)=>!!a.down-!!b.down||tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));   /* spuštene (urađene) idu na dno */
   $('skCount').textContent=sc.length;
   $('skList').innerHTML=sc.length?sc.map(x=>`<div class="srow${x.up&&!x.down?' in':''}${x.down?' out':''}"><button class="tm${noTime(x.time)?' nt':''}" data-skedit="${x.id}" title="Izmeni">${showT(x.time)}</button><div class="sn"><button class="pn" data-skedit="${x.id}" title="Izmeni">${esc(x.name)}</button><small>${esc(scopeLabel(x))}${x.anes?' · <span class="an">Anestezija</span>':''}</small></div><div class="cks"><label class="ck"><input type="checkbox" data-skup="${x.id}"${x.up?' checked':''}> Podignuta</label><label class="ck"><input type="checkbox" data-skdown="${x.id}"${x.down?' checked':''}> Spuštena</label></div><button class="x" data-skdel="${x.id}" title="Ukloni" aria-label="Ukloni">×</button></div>`).join(''):'<div class="hint">Još nema upisanih skopija.</div>';
   const free=bedsFree();
@@ -1189,7 +1192,7 @@ function renderSys(){
   $('sysEditBtn').textContent=sysEditing?'Gotovo':'Uredi spisak';
   $('sysGrid').classList.toggle('sedit',sysEditing);
   const hb=(k,l,c)=>`<span${c?` class="${c}"`:''}><button type="button" class="sorth" data-ssort="${k}" data-tip="Poređaj od najmanjeg: ${l}">${l}</button></span>`;
-  const head='<div class="sysh"><span></span>'+hb('n','Br.')+hb('time','Satnica')+'<span></span>'+hb('name','Ime i prezime','l')+EX.map(x=>hb(x[0],x[1])).join('')+'<span></span></div>';
+  const head='<div class="sysh"><span></span>'+hb('n','Br.')+hb('time','Satnica')+'<span></span>'+hb('name','Ime i prezime','l')+EX.map(([k,l])=>`<span><button type="button" class="sorth" data-ssort="${k}" data-tip="Poređaj od najmanjeg: ${l}"><span class="lf">${l}</span><span class="ls">${EX_SHORT[k]||l}</span></button></span>`).join('')+'<span></span></div>';
   $('sysGrid').innerHTML=head+rows.map((r,i)=>sysRowHtml(r,i)).join('')+(sysEditing&&S.sys.length<SYS_MAX?sysRowHtml(null):'')
     +(!rows.length&&!sysEditing?`<div class="sysempty">${all.length?'Nema pacijenata koji odgovaraju pretrazi.':'Nema pacijenata. Kliknite „Uredi spisak“ da ih dodate.'}</div>`:'');
 }
