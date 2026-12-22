@@ -651,9 +651,11 @@ function showNotice(kind,text,btnLabel,onBtn){
   const n=$('notice'),b=$('noticeBtn');n.dataset.kind=kind;$('noticeText').textContent=text;
   b.hidden=!btnLabel;if(btnLabel){b.textContent=btnLabel;b.onclick=onBtn}n.hidden=false;
 }
+let savedData=null;   /* poslednji sačuvani podaci; prikaz (Ordinacije/Sistematski, otvoren donji panel) nisu podaci */
 const save=()=>{
-  ghQueue();
-  try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-at',String(Date.now()));if(!storageOk){storageOk=true;if($('notice').dataset.kind==='storage')$('notice').hidden=true}}
+  const d=JSON.stringify(filePayload().data),changed=d!==savedData;savedData=d;
+  if(changed)ghQueue();   /* na GitHub ide samo prava izmena podataka */
+  try{localStorage.setItem(KEY,JSON.stringify(S));if(changed)localStorage.setItem(KEY+'-at',String(Date.now()));if(!storageOk){storageOk=true;if($('notice').dataset.kind==='storage')$('notice').hidden=true}}
   catch(e){if(storageOk){storageOk=false;showNotice('storage',NO_STORAGE)}}
 };
 const $=id=>document.getElementById(id);
@@ -1687,12 +1689,12 @@ $('loadFile').onchange=e=>{
   r.onerror=()=>toast('Datoteku nije moguće pročitati.');
   r.readAsText(f);e.target.value='';
 };
-S=loadStored();
+S=loadStored();savedData=JSON.stringify(filePayload().data);
 $('noticeX').onclick=()=>{$('notice').hidden=true};
 try{localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch(e){storageOk=false;showNotice('storage',NO_STORAGE)}
 window.addEventListener('storage',e=>{   /* program je izmenjen u drugom prozoru */
   if(e.key!==KEY)return;
-  showNotice('tab','Podaci su izmenjeni u drugom prozoru programa. Osvežite podatke, inače će čuvanje iz ovog prozora prepisati te izmene.','Osveži podatke',()=>{S={...loadStored(),view:S.view,dockOpen:S.dockOpen};fillSpecSelect();render();$('notice').hidden=true});
+  showNotice('tab','Podaci su izmenjeni u drugom prozoru programa. Osvežite podatke, inače će čuvanje iz ovog prozora prepisati te izmene.','Osveži podatke',()=>{S={...loadStored(),view:S.view,dockOpen:S.dockOpen};savedData=JSON.stringify(filePayload().data);fillSpecSelect();render();$('notice').hidden=true});
 });
 function setSide(off){   /* pamti se samo u ovom pregledaču, ne ide u plan */
   document.body.classList.toggle('side-off',off);
