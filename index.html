@@ -245,7 +245,7 @@ aside{position:relative;z-index:3}
 .io #ordPrintBtn{padding:7px 10px}
 .io #ordPrintBtn svg{width:18px;height:18px}
 @media print{
-  @page{size:A4 landscape;margin:0}  /* bez margina pregledač ne ispisuje adresu, datum ni broj strane */
+  @page{size:landscape;margin:0}  /* veličina papira je ona koju štampač ima (A4, Letter…), samo položeno; bez margina pregledač ne ispisuje adresu, datum ni broj strane */
   #sysPrint,#ordPrint{padding:10mm 12mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
   #sysPrint:empty,#ordPrint:empty{display:none!important}
   body{display:block;background:#fff;height:auto}
