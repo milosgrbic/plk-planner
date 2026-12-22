@@ -225,9 +225,9 @@ body.v-sys .seg .pill{transform:translateX(100%)}
 body.v-sys .sysview{display:flex}
 body.v-sys .ordarea,body.v-sys .dock{display:none}
 body.v-sys .sysh{font-size:10px;letter-spacing:0}
-/* bočni panel sa lekarima: u Ordinacijama se sklapa strelicom; u Sistematskom je uvek sklonjen */
+/* bočni panel sa lekarima: sklapa se strelicom, isto stanje u oba prikaza (prekidač Ordinacije/Sistematski ostaje na istom mestu) */
 body{transition:grid-template-columns .2s ease}
-aside{position:relative;z-index:3;min-width:0}
+aside{position:relative;z-index:3}
 #sideBtn{position:absolute;top:62px;right:-13px;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--teal);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 #sideBtn:hover{background:var(--tealbg);border-color:var(--teal)}
 #sideBtn svg{width:14px;height:14px;transition:transform .2s}
@@ -239,10 +239,7 @@ aside{position:relative;z-index:3;min-width:0}
   body.side-off aside:hover{background:var(--tealbg)}
   body.side-off #sideBtn svg{transform:rotate(180deg)}
 }
-/* u Sistematskom panel sa lekarima nije potreban: potpuno sklonjen i ne može da se otvori */
-body.v-sys,body.v-sys.side-off{grid-template-columns:1fr}
-body.v-sys aside{display:none}
-@media(max-width:760px){#sideBtn{display:none}}
+@media(max-width:760px){#sideBtn{display:none}body.v-sys aside{display:none}}
 .sysctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;order:3;flex-basis:100%;margin-top:2px}
 #sysPrint,#ordPrint{display:none}
 .io #ordPrintBtn{padding:7px 10px}
@@ -481,7 +478,7 @@ label{font-size:13px;color:var(--mute);display:grid;gap:4px}
   </div>
     </div>
   </section>
-  <div class="credit">Napravljeno s ljubavlju, Miloš</div>
+  <div class="credit">v2.0.0 · Napravljeno s ljubavlju, Miloš</div>
 </main>
 
 <dialog id="dlg">
