@@ -255,16 +255,10 @@ aside{position:relative;z-index:3}
   #ordPrint .ogrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:8px}
   #ordPrint .obox{border:1.5px solid #000;break-inside:avoid}
   #ordPrint .obox h2{display:flex;justify-content:space-between;margin:0;padding:2px 7px;font:700 14px "Segoe UI",system-ui,sans-serif;background:#4aaadd;color:#fff;border-bottom:1.5px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #ordPrint .obox h2 em{font-style:normal;font-weight:400}
   #ordPrint .orow{padding:2px 7px;line-height:1.25;border-bottom:1px solid #bbb}
   #ordPrint .orow:last-child{border-bottom:0}
   #ordPrint .ot{font-weight:700;font-size:13.5px}
-  #ordPrint .olate{font-weight:700;margin-left:6px;font-size:10.5px;white-space:nowrap;color:#000;border:1px solid #000;border-radius:3px;padding:0 3px}
-  #ordPrint .os .olate:first-child{margin-left:0}
   #ordPrint .on{font-weight:600;font-size:13.5px}
-  #ordPrint .os{font-size:11px;color:#333}
-  #ordPrint .onote{font-size:11px;font-style:italic;margin-top:1px}
-  #ordPrint .odone{color:#666}
   #ordPrint .oempty{padding:6px 7px;color:#888}
   #ordPrint .otabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
   #ordPrint .otabs>div:only-child{grid-column:1/-1}
@@ -619,7 +613,7 @@ const SPEC_ORDER=Object.keys(ROSTER);
 const SERVICES={'Hirurg':['MHI'],'Vaskularni hirurg':['MHI'],'Kardiolog':['Test opterećenja'],'Urolog':['Uroflow','Urodinamika','MHI','TRUZ biopsija','Bužiranje','Cistoskopija','Frenulotomija'],'Dermatolog':['Krioterapija','Elektrokauterizacija'],'Opšta praksa':['Infuzija','Previjanje','Aplikovanje injekcije','Adacel','Gardasil','Tetagam','Tetavaxal'],'Anesteziolog':['Nervna blokada'],'ORL':['Alergijski test']};
 const ORDS=Array.from({length:8},(_,i)=>'Ordinacija '+(i+1));
 const WORK_FROM='07:00',WORK_TO='21:00';
-const BEDS=4;
+const BEDS=4;   /* broj kreveta za skopije */
 const EX=[['uro','Urolog'],['int','Internista'],['ops','Opšta'],['rad','Radiolog'],['gin','Ginekolog'],['fiz','Fizijatar'],['der','Dermatolog'],['pul','Pulmolog'],['ort','Ortorejter'],['rtg','RTG'],['mam','Mamografija']];   /* pregledi u Sistematskom */
 const EXK=EX.map(x=>x[0]);
 const EX_SHORT={int:'Intern.',rad:'Radiol.',gin:'Ginek.',fiz:'Fizijat.',der:'Derm.',pul:'Pulmo',ort:'Orto',mam:'Mamo'};   /* kraći naslovi kolona na užem ekranu */
@@ -627,15 +621,14 @@ const SYS_MAX=99;
 const NOTE_MAX=500;   /* najviše znakova u napomeni uz termin */
 const noTime=t=>t==='00:00';                 /* holteri/skopije: 00:00 znači da vreme nije određeno */
 const showT=t=>noTime(t)?'Bez vremena':t;
-const tkey=t=>noTime(t)?'24:00':t;            /* bez vremena ide na kraj spiska */   /* broj kreveta je uvek 4 */
+const tkey=t=>noTime(t)?'24:00':t;            /* bez vremena ide na kraj spiska */
+const byTime=(a,b)=>tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name);   /* holteri i skopije: po vremenu, pa po imenu */
 let S;   /* stanje programa, učitava se na kraju skripte (loadStored) */
 const GP_ID='opsta-praksa',GP_SPEC='Opšta praksa';   /* „Opšta praksa“ je zamenski lekar (joker): u terminu mu se dodeli pravi lekar */
 const GP_NAMES=['Dr Tamara Gavrić','Dr Branko Dakić','Dr Jelena Repić','Dr Milica Trikić','Dr Tara Šljukić','Dr Ana Šimunđa Vuković','Dr Ljiljana Veličković','Dr Zorana Ilić','Dr Tamara Krstić','Dr Teodora Jokić'];
 const nameKey=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'dj').replace(/^dr\.?\s+/,'').replace(/\s+/g,' ').trim().replace(/[.,;]+$/,'');   /* isti lekar: bez obzira na velika slova, kvačice i „Dr“ */
 const ROSTER_KEYS=()=>Object.values(ROSTER).flat().map(n=>nameKey(n));
-const ROSTER_LATE=['Dimitrije Jeremić','Predrag Petrović','Vesna Babić','Mario Jelić'];   /* dodati posle prvih sačuvanih planova (pre nego što se pamtilo rosterSeen) */
 function addRoster(st,seen){   /* lekari dodati u ROSTER posle čuvanja ulaze i u sačuvan spisak; obrisani se ne vraćaju */
-  if(!seen){const late=new Set(ROSTER_LATE.map(nameKey));seen=ROSTER_KEYS().filter(k=>!late.has(k))}
   const have=new Set(st.docs.map(d=>nameKey(d.name))),known=new Set(seen);
   Object.entries(ROSTER).forEach(([spec,names])=>names.forEach(n=>{const k=nameKey(n);if(!known.has(k)&&!have.has(k)){st.docs.push({id:uid(),name:'Dr '+n,spec});have.add(k)}}));
   st.rosterSeen=[...new Set([...seen,...ROSTER_KEYS()])];
@@ -694,7 +687,7 @@ function render(){
       const bd=(s.late?`<button class="badge" data-late="${s.id}" title="Izmeni kašnjenje">Kasni ${s.late} min</button>`:'')+(sv.length?`<button class="badge svb" data-svcs="${s.id}" data-tip="${esc(sv.map(v=>v.name+' — '+v.time).join('\n'))}" aria-label="Usluge u terminu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>${sv.length} ${plSvc(sv.length)}</button>`:'')+(s.note?`<button class="badge nb" data-note="${s.id}" data-tip="${esc(s.note)}" aria-label="Napomena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Napomena</button>`:'')+(cl.length?`<span class="badge cl" data-tip="${esc('Preklapa se sa:\n'+cl.map(x=>slotName(x)+' '+x.start+'–'+x.end).join('\n'))}">Preklapanje</span>`:'');
       return `<div class="slot${s.late?' late':''}${s.done?' done':''}${cl.length?' clash':''}" draggable="true" data-shift="${s.id}"><button class="tm" data-edit="${s.id}" title="Promeni vreme">${s.start}–${s.end}</button><div class="acts2"><button class="x lt" data-svcs="${s.id}" title="Dodaj uslugu" aria-label="Dodaj uslugu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></button><button class="x lt nbtn" data-note="${s.id}" title="${s.note?'Izmeni napomenu':'Dodaj napomenu'}" aria-label="Napomena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button><button class="x lt" data-late="${s.id}" title="Dodaj kašnjenje" aria-label="Dodaj kašnjenje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><button class="x lt${s.done?' on':''}" data-fin="${s.id}" title="${s.done?'Vrati u nezavršeno':'Završi termin'}" aria-label="${s.done?'Vrati u nezavršeno':'Završi termin'}" aria-pressed="${s.done?'true':'false'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg></button><button class="x" data-delshift="${s.id}" title="Ukloni iz ordinacije" aria-label="Ukloni">×</button></div><div class="nm"><b>${esc(d.name)}</b>${d.id===GP_ID?`<small class="gpn${s.gp?' set':''}">${s.gp?esc(s.gp):'Lekar nije dodeljen'}</small>`:`<small>${esc(d.spec||'')}</small>`}${bd?`<div class="bdgs">${bd}</div>`:''}</div></div>`}).join('')
       :'<div class="hint">Prevucite lekara ovde</div>'}</div></section>`}).join('');
-  const hs=[...S.holters].sort((a,b)=>!!a.done-!!b.done||tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));   /* odrađeni idu na dno */
+  const hs=[...S.holters].sort((a,b)=>!!a.done-!!b.done||byTime(a,b));   /* odrađeni idu na dno */
   $('holCount').textContent=hs.length;
   $('holList').innerHTML=hs.length?hs.map(h=>`<div class="hrow${h.done?' done':''}"><input type="checkbox" class="dn" data-holdone="${h.id}"${h.done?' checked':''} aria-label="Holter je odrađen" title="Odrađeno"><button class="tm${noTime(h.time)?' nt':''}" data-holedit="${h.id}" title="Izmeni">${showT(h.time)}</button><div class="hn"><button class="pn" data-holedit="${h.id}" title="Izmeni">${esc(h.name)}</button>${h.cardio?`<small>Kardiolog: ${esc(h.cardio)}</small>`:''}</div><div class="tags">${h.ekg?'<span class="tg">EKG</span>':''}${h.ta?'<span class="tg">TA</span>':''}<span class="tg ${h.action}">${h.action==='stavlja'?'Stavlja':'Skida'}</span></div><button class="x" data-holdel="${h.id}" title="Ukloni pacijenta" aria-label="Ukloni pacijenta">×</button></div>`).join(''):'<div class="hint">Još nema pacijenata za holtere.</div>';
   renderScopes();
@@ -704,7 +697,7 @@ function render(){
 function overlap(a,b){return a.start<b.end&&b.start<a.end}
 const personOf=s=>s.doc===GP_ID?(s.gp?'gp:'+s.gp:''):s.doc;   /* ko je stvarno u terminu; '' = lekar opšte prakse još nije dodeljen */
 const slotName=s=>{const d=doc(s.doc);return d.id===GP_ID?(s.gp?'Opšta praksa: '+s.gp:'Opšta praksa'):d.name};
-function findClash(c){   /* same doctor at overlapping time = hard block; other doctors in the same ordination = allowed (red) */
+function findClash(c){   /* isti lekar u isto vreme = zabranjeno; drugi lekar u istoj ordinaciji = dozvoljeno (crveno) */
   let docClash=null;const ordClash=[];
   for(const s of S.shifts){
     if(s.id===c.id||!overlap(s,c))continue;
@@ -843,7 +836,7 @@ document.addEventListener('drop',e=>{
     if(S.shifts.some(x=>clashesOf(x).length))toast('Preklapajući termini su označeni crveno.');
   });
 });
-/* ---- typed 24h time fields with instant validation ---- */
+/* ---- polja za vreme (24h): provera dok se kuca ---- */
 const pad2=n=>String(n).padStart(2,'0');
 function parseTime(v){
   v=String(v).trim();
@@ -863,7 +856,7 @@ function fmtTime(raw,ins){
   }else if(v.indexOf(':')===1)v='0'+v;              // 8: -> 08:
   return v.slice(0,5);
 }
-function timeProblem(v,final){
+function timeProblem(v){
   if(!v)return '';
   const m=/^(\d{1,2})(?::(\d{0,2}))?$/.exec(v);
   if(!m)return 'Nevalidno vreme. Primer: 08:30.';
@@ -880,12 +873,12 @@ function showTimeErr(t,msg){
 }
 const resetTin=()=>document.querySelectorAll('.tin').forEach(t=>showTimeErr(t,''));
 const isTin=t=>t&&t.classList&&t.classList.contains('tin');
-document.addEventListener('input',e=>{const t=e.target;if(!isTin(t))return;t.value=fmtTime(t.value,!(e.inputType||'').startsWith('delete'));showTimeErr(t,timeProblem(t.value,false))});
+document.addEventListener('input',e=>{const t=e.target;if(!isTin(t))return;t.value=fmtTime(t.value,!(e.inputType||'').startsWith('delete'));showTimeErr(t,timeProblem(t.value))});
 document.addEventListener('focusout',e=>{
   const t=e.target;if(!isTin(t))return;
   const p=parseTime(t.value);
   if(p){t.value=p;showTimeErr(t,'')}
-  else showTimeErr(t,t.value.trim()?(timeProblem(t.value,true)||'Nevalidno vreme. Primer: 08:30.'):'');
+  else showTimeErr(t,t.value.trim()?(timeProblem(t.value)||'Nevalidno vreme. Primer: 08:30.'):'');
 });
 
 /* ---- usluge po specijalizaciji ---- */
@@ -934,7 +927,7 @@ function renderSlotSvc(){
   const d=doc(s.doc),all=svcOf(d),sv=(s.svcs||[]).slice().sort((a,b)=>a.time.localeCompare(b.time));
   $('ssSub').textContent=slotName(s)+(d.spec?' · '+d.spec:'')+' · '+ORDS[s.ord]+' · '+s.start+'–'+s.end;
   $('ssList').innerHTML=sv.length?sv.map(v=>`<div class="ssrow"><b>${v.time}</b><span>${esc(v.name)}</span><button type="button" class="x" data-ssdel="${v.id}" aria-label="Ukloni uslugu ${esc(v.name)}">×</button></div>`).join(''):'<div class="hint" style="padding:10px">Još nema dodatih usluga.</div>';
-  $('ssPicks').innerHTML=all.length?all.map((n,i)=>`<label class="pick"><input type="radio" name="ssel" value="${i}"><span>${esc(n)}</span></label>`).join(''):'<em>'+(d.spec?'Za specijalizaciju „'+esc(d.spec)+'“ još nema usluga. Dodajte ih preko zupčanika kod naslova „Lekari“.':'Ovaj lekar nema izabranu specijalizaciju, pa nema ni usluga.')+'</em>';
+  $('ssPicks').innerHTML=all.length?all.map((n,i)=>`<label class="pick"><input type="radio" name="ssel" value="${i}"><span>${esc(n)}</span></label>`).join(''):'<em>Za specijalizaciju „'+esc(d.spec)+'“ nema usluga.</em>';
   $('ssOk').disabled=!all.length;$('ssTime').disabled=!all.length;
 }
 function openSlotSvc(id){ssId=id;const s=ssShift();if(!s)return;$('ssTime').value='';$('ssErr').textContent='';resetTin();renderSlotSvc();$('dlgSlotSvc').showModal();$('ssTime').focus()}
@@ -962,7 +955,7 @@ let skId=null;
 const bedsFree=()=>BEDS-S.scopes.filter(x=>x.up&&!x.down).length;
 const scopeLabel=x=>{const a=[];if(x.colo)a.push('Kolonoskopija');if(x.gastro)a.push('Gastroskopija');return a.join(' + ')};
 function renderScopes(){
-  const sc=[...S.scopes].sort((a,b)=>!!a.down-!!b.down||tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));   /* spuštene (urađene) idu na dno */
+  const sc=[...S.scopes].sort((a,b)=>!!a.down-!!b.down||byTime(a,b));   /* spuštene (urađene) idu na dno */
   $('skCount').textContent=sc.length;
   $('skList').innerHTML=sc.length?sc.map(x=>`<div class="srow${x.up&&!x.down?' in':''}${x.down?' out':''}"><button class="tm${noTime(x.time)?' nt':''}" data-skedit="${x.id}" title="Izmeni">${showT(x.time)}</button><div class="sn"><button class="pn" data-skedit="${x.id}" title="Izmeni">${esc(x.name)}</button><small>${esc(scopeLabel(x))}${x.anes?' · <span class="an">Anestezija</span>':''}</small></div><div class="cks"><label class="ck"><input type="checkbox" data-skup="${x.id}"${x.up?' checked':''}> Podignuta</label><label class="ck"><input type="checkbox" data-skdown="${x.id}"${x.down?' checked':''}> Spuštena</label></div><button class="x" data-skdel="${x.id}" title="Ukloni" aria-label="Ukloni">×</button></div>`).join(''):'<div class="hint">Još nema upisanih skopija.</div>';
   const free=bedsFree();
@@ -1020,14 +1013,14 @@ $('hOk').onclick=async()=>{
   $('dlgHol').close();save();render();
 };
 
-/* ---- lateness ---- */
+/* ---- kašnjenje ---- */
 let lateId=null;
 function openLate(id){const s=S.shifts.find(x=>x.id===id);if(!s)return;lateId=id;$('lSub').textContent=slotName(s)+' · '+ORDS[s.ord]+' · '+s.start+'–'+s.end;$('lMin').value=s.late||'';$('dlgLate').showModal();$('lMin').focus()}
 $('lOk').onclick=()=>{const v=Math.max(0,Math.min(600,parseInt($('lMin').value,10)||0));const s=S.shifts.find(x=>x.id===lateId);if(s){if(v)s.late=v;else delete s.late}$('dlgLate').close();save();render()};
 $('lCancel').onclick=()=>$('dlgLate').close();
 document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{$('lMin').value=b.dataset.chip});
 
-/* ---- PDF export (pages are drawn on canvas and wrapped into a PDF, so č ć š ž đ always work) ---- */
+/* ---- izvoz u PDF (strane se crtaju na platnu i pakuju u PDF, pa č ć š ž đ uvek rade) ---- */
 function makePDF(pages){
   const enc=new TextEncoder(),parts=[],offs=[];let len=0;
   const push=b=>{const u=typeof b==='string'?enc.encode(b):b;parts.push(u);len+=u.length};
@@ -1111,7 +1104,7 @@ function exportPDF(noteText,withNotes){
   });
   if(S.holters.length){
     const HC=[['Satnica',80],['Pacijent',230],['Kardiolog',520],['Holter',765],['Radnja',900],['Odrađeno',1030]];
-    const hs=[...S.holters].sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));
+    const hs=[...S.holters].sort(byTime);
     if(y+122+78>LIM)newPage();
     head('Holteri',false,HC);
     hs.forEach(h=>{
@@ -1128,7 +1121,7 @@ function exportPDF(noteText,withNotes){
     y+=40;
   }
   if(S.scopes.length){
-    const sc=[...S.scopes].sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));
+    const sc=[...S.scopes].sort(byTime);
     if(y+84+78>LIM)newPage();
     head('Skopije',false,[]);
     sc.forEach(k=>{
@@ -1317,7 +1310,7 @@ $('sysGrid').addEventListener('keydown',e=>{
   e.preventDefault();e.target.blur();render();
 });
 
-/* ---- save / load everything as one JSON file ---- */
+/* ---- čuvanje i učitavanje celog plana kao jedne JSON datoteke ---- */
 function saveFile(){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(filePayload(),null,2)],{type:'application/json'}));
@@ -1325,7 +1318,7 @@ function saveFile(){
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   toast('Sačuvano u datoteku '+a.download);
 }
-const filePayload=()=>({app:'ordination-planner',version:2,savedAt:new Date().toISOString(),data:{docs:S.docs,shifts:S.shifts,holters:S.holters,scopes:S.scopes,sys:S.sys,keys:S.keys,rosterSeen:S.rosterSeen}});
+const filePayload=()=>({app:'ordination-planner',savedAt:new Date().toISOString(),data:{docs:S.docs,shifts:S.shifts,holters:S.holters,scopes:S.scopes,sys:S.sys,keys:S.keys,rosterSeen:S.rosterSeen}});
 
 /* ---- automatsko čuvanje na GitHub-u: grana „podaci“ uvek ima samo jedan zapis (bez istorije) ---- */
 const GH_REPO='milosgrbic/plk-planner',GH_BRANCH='podaci',GH_FILE='plan.json',GH_KEY=KEY+'-gh';
@@ -1353,11 +1346,6 @@ function ghQueue(){
   ghPending=true;clearTimeout(ghTimer);ghStat();
   ghTimer=setTimeout(ghWrite,5000);   /* sve izmene u roku od 5 s idu u jedan upis */
 }
-async function ghInit(){   /* potpuno prazna repozitorija (bez ijednog zapisa) ne prima upise, pa se prvo doda README */
-  if(ghInit.ok)return;
-  try{await gh('/git/trees',{method:'POST',body:JSON.stringify({tree:[{path:'x',mode:'100644',type:'blob',content:''}]})});ghInit.ok=true}
-  catch(e){if(e.status!==409)throw e;await ghPost('/contents/README.md',{message:'Početak',content:btoa('Podaci planera ordinacija\n')},'PUT');ghInit.ok=true}
-}
 async function ghWrite(){
   clearTimeout(ghTimer);
   if(!ghTok)return;
@@ -1365,7 +1353,6 @@ async function ghWrite(){
   ghBusy=true;ghAgain=false;ghPending=false;ghStat();
   const tok=ghTok;
   try{
-    await ghInit();
     const tree=await ghPost('/git/trees',{tree:[{path:GH_FILE,mode:'100644',type:'blob',content:JSON.stringify(await ghLock(filePayload()))},{path:'dodati-lekari.md',mode:'100644',type:'blob',content:addedDocsText()}]});
     const c=await ghPost('/git/commits',{message:'Plan',tree:tree.sha,parents:[]});   /* bez roditelja: prethodno stanje se ne čuva */
     try{await ghPost('/git/refs/heads/'+GH_BRANCH,{sha:c.sha,force:true},'PATCH')}
@@ -1411,9 +1398,10 @@ async function ghUnlock(o){   /* null: plan je zaključan drugim (starim) ključ
 async function ghRead(){   /* vraća {state,savedAt}, {locked:true} ako se ne može otključati, ili null ako na GitHub-u još nema plana */
   let t;
   try{t=await gh('/contents/'+GH_FILE+'?ref='+GH_BRANCH,{raw:true})}catch(e){if(e.status===404)return null;throw e}
-  let raw=JSON.parse(t);
-  if(raw&&raw.enc){raw=await ghUnlock(raw);if(!raw)return {locked:true}}
-  if(!raw||raw.app!=='ordination-planner'||!raw.data)throw new Error('Sačuvani plan nije ispravan.');
+  const lk=JSON.parse(t);
+  if(!lk||lk.enc!=='AES-GCM')throw new Error('Sačuvani plan nije ispravan.');
+  const raw=await ghUnlock(lk);if(!raw)return {locked:true};
+  if(raw.app!=='ordination-planner'||!raw.data)throw new Error('Sačuvani plan nije ispravan.');
   return {state:normalizeState(raw.data).state,savedAt:Date.parse(raw.savedAt)||0};
 }
 const sameData=(a,b)=>['docs','shifts','holters','scopes','sys','keys'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]));
@@ -1467,7 +1455,7 @@ window.addEventListener('beforeunload',e=>{   /* upozori ako poslednje izmene jo
   if(ghTok&&(ghPending||ghBusy)){if(!ghBusy&&!ghErr)ghWrite();e.preventDefault();e.returnValue=''}
 });
 /* ---- informacije: folder „info“ u repozitoriji; svaki .txt fajl je jedna stavka (ime fajla = naslov, tekst = sadržaj) ---- */
-const INFO_API='https://api.github.com/repos/milosgrbic/plk-planner',INFO_KEY=KEY+'-info2';
+const INFO_API='https://api.github.com/repos/'+GH_REPO,INFO_KEY=KEY+'-info';
 let infoItems=null,infoSel=0;
 const infoTitle=n=>n.replace(/\.(txt|md)$/i,'').replace(/^\d+[\s._)-]*/,'').trim()||n;   /* „1 Patohistologija.txt“ → „Patohistologija“ */
 function mdHtml(t){   /* pravila: „# Naslov“, „- stavka“, **podebljano** (radi i *iskošeno* i [link](url)) */
@@ -1492,7 +1480,7 @@ function renderInfo(){
   $('infoX').onclick=()=>$('dlgInfo').close();
 }
 async function loadInfo(){   /* spisak fajlova uvek sa GitHub-a; tekst se ponovo preuzima samo za izmenjene fajlove; bez interneta poslednje učitano */
-  let cache={};try{cache=JSON.parse(localStorage.getItem(INFO_KEY))||{}}catch(e){}
+  let cache={};try{const c=JSON.parse(localStorage.getItem(INFO_KEY));if(c&&typeof c==='object')cache=c}catch(e){}
   const h=raw=>({'X-GitHub-Api-Version':'2022-11-28',Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',...(ghTok?{Authorization:'Bearer '+ghTok}:{})});
   try{
     const r=await fetch(INFO_API+'/contents/info?ref=main',{cache:'no-store',headers:h()});
@@ -1525,8 +1513,8 @@ const printOrd=()=>{
     const rows=sl.map(s=>`<div class="orow"><span class="ot">${s.start}–${s.end}</span> <span class="on">${esc(slotName(s))}</span></div>`).join('');
     return `<section class="obox"><h2><span>${esc(name)}</span></h2>${rows||'<div class="oempty">—</div>'}</section>`;
   }).join('');
-  const hs=[...S.holters].sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));
-  const sc=[...S.scopes].sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time))||a.name.localeCompare(b.name));
+  const hs=[...S.holters].sort(byTime);
+  const sc=[...S.scopes].sort(byTime);
   const hol=hs.length?`<div><h3>Holteri (${hs.length})</h3><table><thead><tr><th class="pw">Vreme</th><th class="pl">Pacijent</th><th>Holter</th><th>Radnja</th><th class="pl">Kardiolog</th><th class="pw">Odrađeno</th></tr></thead><tbody>`+
     hs.map(h=>`<tr><td>${noTime(h.time)?'—':h.time}</td><td class="pl"><b>${esc(h.name)}</b></td><td>${h.ekg&&h.ta?'EKG + TA':h.ekg?'EKG':'TA'}</td><td>${h.action==='stavlja'?'Stavlja':'Skida'}</td><td class="pl">${esc(h.cardio||'—')}</td><td class="pck">${h.done?'✓':''}</td></tr>`).join('')+'</tbody></table></div>':'';
   const sco=sc.length?`<div><h3>Skopije (${sc.length})</h3><table><thead><tr><th class="pw">Vreme</th><th class="pl">Pacijent</th><th>Pregled</th><th>Anestezija</th></tr></thead><tbody>`+
@@ -1599,7 +1587,7 @@ $('kOk').onclick=()=>{
   S.keys=k;save();$('dlgKeys').close();toast('Slova za brzo dodavanje su sačuvana.');
 };
 
-/* Enter confirms the open dialog (unless focus is on a button, which then does its own thing) */
+/* Enter potvrđuje otvoren prozor (osim kad je fokus na dugmetu, ono tada radi svoje) */
 const PRIMARY={dlgKeys:'kOk',dlgGh:'ghOk',dlgSwap:'swSwap',dlgSk:'skOk',dlg:'dOk',dlgLate:'lOk',dlgHol:'hOk',dlgSlotSvc:'ssOk',dlgAsk:'aYes'};
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.isComposing||!e.target.closest)return;
@@ -1623,12 +1611,11 @@ function normalizeState(d){
   if(!d||typeof d!=='object'||!Array.isArray(d.docs))throw new Error('Ovo nije datoteka iz planera ordinacija.');
   let skipped=0;
   const str=v=>typeof v==='string'?v.trim():'',cid=v=>typeof v==='string'?v.replace(/[^\w-]/g,''):'',arr=v=>Array.isArray(v)?v:[],tm=v=>parseTime(v==null?'':v);
-  const docs=[],ids=new Set(),byName=new Map(),same=new Map(),gpOld=new Map();
+  const docs=[],ids=new Set(),byName=new Map(),same=new Map();
   arr(d.docs).forEach(x=>{
-    x=x||{};const id=cid(x.id),name=str(x.name),spec=str(x.spec)==='Opšti hirurg'?'Hirurg':str(x.spec);   /* preimenovana specijalizacija */
+    x=x||{};const id=cid(x.id),name=str(x.name),spec=str(x.spec);
     if(!id||!name||!spec||ids.has(id)){skipped++;return}
     if(id===GP_ID){ids.add(id);docs.push({id,name:'Opšta praksa',spec:GP_SPEC});return}
-    if(spec===GP_SPEC){gpOld.set(id,name);return}   /* pojedinačni lekari opšte prakse: sada se dodeljuju terminu „Opšta praksa“ */
     const k=nameKey(name);
     if(byName.has(k)){same.set(id,byName.get(k));skipped++;return}   /* isti lekar dva puta: spaja se u prvog */
     ids.add(id);byName.set(k,id);const o={id,name:withDr(name),spec};if(/^\d{4}-\d\d-\d\d$/.test(x.added))o.added=x.added;docs.push(o);
@@ -1636,8 +1623,7 @@ function normalizeState(d){
   if(!ids.has(GP_ID)){ids.add(GP_ID);docs.push({id:GP_ID,name:'Opšta praksa',spec:GP_SPEC})}
   const shifts=[];
   arr(d.shifts).forEach(x=>{
-    x=x||{};let dId=same.get(cid(x.doc))||cid(x.doc),gp='';const ord=Number(x.ord),start=tm(x.start),end=tm(x.end);
-    if(gpOld.has(dId)){gp=gpOld.get(dId);dId=GP_ID}else if(dId===GP_ID)gp=str(x.gp).slice(0,80);
+    x=x||{};const dId=same.get(cid(x.doc))||cid(x.doc),gp=dId===GP_ID?str(x.gp).slice(0,80):'',ord=Number(x.ord),start=tm(x.start),end=tm(x.end);
     if(!(ids.has(dId)&&Number.isInteger(ord)&&ord>=0&&ord<ORDS.length&&start&&end&&start<end)){skipped++;return}
     const o={id:cid(x.id)||uid(),doc:dId,ord,start,end},late=parseInt(x.late,10);
     if(gp)o.gp=gp;
@@ -1664,7 +1650,7 @@ function normalizeState(d){
     if(!(name&&time&&(x.colo||x.gastro))){skipped++;return}
     scopes.push({id:cid(x.id)||uid(),name,colo:!!x.colo,gastro:!!x.gastro,anes:!!x.anes,time,up:!!x.up||down,down});
   });
-  const hasSys=Array.isArray(d.sys),sys=[],sid=new Set();
+  const sys=[],sid=new Set();
   arr(d.sys).slice(0,SYS_MAX).forEach(x=>{
     x=x||{};const n=str(x.n==null?'':String(x.n)).replace(/\D/g,'').slice(0,2),name=str(x.name).slice(0,100),time=x.time?(tm(x.time)||''):'';
     const ex=[...new Set(arr(x.ex).filter(k=>EXK.includes(k)))],done=[...new Set(arr(x.done).filter(k=>ex.includes(k)))];
@@ -1672,9 +1658,9 @@ function normalizeState(d){
     let id=cid(x.id)||uid();if(sid.has(id))id=uid();sid.add(id);
     const o={id,n,time,name,ex,done};if(x.star)o.star=true;sys.push(o);
   });
-  const seen=Array.isArray(d.rosterSeen)?d.rosterSeen.filter(k=>typeof k==='string'):null;
+  const seen=arr(d.rosterSeen).filter(k=>typeof k==='string');
   const st=addRoster({docs,shifts,holters,scopes,sys,view:d.view==='sys'?'sys':'ord',dockOpen:!!d.dockOpen},seen);st.keys=normKeys(d.keys,st.docs,same);
-  return {state:st,skipped,hasSys};
+  return {state:st,skipped};
 }
 function loadStored(){   /* prazan plan dobija podrazumevana slova (normKeys bez sačuvanih) */
   try{const r=localStorage.getItem(KEY);if(r)return normalizeState(JSON.parse(r)).state}catch(e){}
@@ -1690,12 +1676,12 @@ $('loadFile').onchange=e=>{
     try{
       const raw=JSON.parse(r.result);
       if(!raw||raw.app!=='ordination-planner'||!raw.data)throw new Error('Ovo nije datoteka iz planera ordinacija.');
-      const {state:n,skipped,hasSys}=normalizeState(raw.data);
-      const ok=await askConfirm('Učitavanje postavke',`Datoteka „${f.name}“ sadrži: ${n.docs.length} lekara, ${n.shifts.length} termina, ${n.holters.length} pacijenata za holtere, ${n.scopes.length} skopija`+(hasSys?`, ${n.sys.length} pacijenata u Sistematskom`:'')+`.\n\nUčitavanjem se zamenjuje `+(hasSys?'sve':'sve osim spiska Sistematski')+` što je trenutno u programu.`,'Učitaj');
+      const {state:n,skipped}=normalizeState(raw.data);
+      const ok=await askConfirm('Učitavanje postavke',`Datoteka „${f.name}“ sadrži: ${n.docs.length} lekara, ${n.shifts.length} termina, ${n.holters.length} pacijenata za holtere, ${n.scopes.length} skopija, ${n.sys.length} pacijenata u Sistematskom.\n\nUčitavanjem se zamenjuje sve što je trenutno u programu.`,'Učitaj');
       if(!ok)return;
-      S={...n,sys:hasSys?n.sys:S.sys,view:S.view,dockOpen:S.dockOpen};
+      S={...n,view:S.view,dockOpen:S.dockOpen};
       save();fillSpecSelect();render();
-      toast(`Učitano: ${n.docs.length} lekara, ${n.shifts.length} termina, ${n.holters.length} holtera, ${n.scopes.length} skopija`+(hasSys?`, ${n.sys.length} u Sistematskom`:'')+`.`+(skipped?` Preskočeno neispravnih stavki: ${skipped}.`:''));
+      toast(`Učitano: ${n.docs.length} lekara, ${n.shifts.length} termina, ${n.holters.length} holtera, ${n.scopes.length} skopija, ${n.sys.length} u Sistematskom.`+(skipped?` Preskočeno neispravnih stavki: ${skipped}.`:''));
     }catch(err){toast(err instanceof SyntaxError?'Datoteka nije ispravna (nije JSON).':err.message)}
   };
   r.onerror=()=>toast('Datoteku nije moguće pročitati.');
