@@ -225,9 +225,9 @@ body.v-sys .seg .pill{transform:translateX(100%)}
 body.v-sys .sysview{display:flex}
 body.v-sys .ordarea,body.v-sys .dock{display:none}
 body.v-sys .sysh{font-size:10px;letter-spacing:0}
-/* bočni panel sa lekarima: sklapa se strelicom, isto stanje u oba prikaza (prekidač Ordinacije/Sistematski ostaje na istom mestu) */
+/* bočni panel sa lekarima: u Ordinacijama se sklapa strelicom; u Sistematskom je uvek sklonjen */
 body{transition:grid-template-columns .2s ease}
-aside{position:relative;z-index:3}
+aside{position:relative;z-index:3;min-width:0}
 #sideBtn{position:absolute;top:62px;right:-13px;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--teal);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 #sideBtn:hover{background:var(--tealbg);border-color:var(--teal)}
 #sideBtn svg{width:14px;height:14px;transition:transform .2s}
@@ -239,7 +239,10 @@ aside{position:relative;z-index:3}
   body.side-off aside:hover{background:var(--tealbg)}
   body.side-off #sideBtn svg{transform:rotate(180deg)}
 }
-@media(max-width:760px){#sideBtn{display:none}body.v-sys aside{display:none}}
+/* u Sistematskom panel sa lekarima nije potreban: potpuno sklonjen i ne može da se otvori */
+body.v-sys,body.v-sys.side-off{grid-template-columns:1fr}
+body.v-sys aside{display:none}
+@media(max-width:760px){#sideBtn{display:none}}
 .sysctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;order:3;flex-basis:100%;margin-top:2px}
 #sysPrint,#ordPrint{display:none}
 .io #ordPrintBtn{padding:7px 10px}
@@ -301,7 +304,7 @@ aside{position:relative;z-index:3}
 .sysctl .cnts b.ok{color:#1f8a4c}
 .sysgrid:not(.sedit) .sysr input:not(.sn){border-color:transparent;background:transparent;pointer-events:none}
 .sysgrid:not(.sedit) .sysr.fin input{background:#c9ebd3}
-.sgrip{display:flex;align-items:center;justify-content:center;height:38px;color:#9aa8aa;cursor:grab;border-radius:6px;touch-action:none}
+.sgrip{display:flex;align-items:center;justify-content:center;height:30px;color:#9aa8aa;cursor:grab;border-radius:6px;touch-action:none}
 .sgrip:hover{background:var(--tealbg);color:var(--teal)}
 .sgrip:active{cursor:grabbing}
 .sgrip svg{width:16px;height:16px;pointer-events:none}
@@ -310,7 +313,7 @@ aside{position:relative;z-index:3}
 .sysr.dbot{box-shadow:inset 0 -3px 0 var(--teal)}
 .sysr.blank{background:#fdf3e3}
 .sysr.alt{background:#eef2f1}
-.sstar{display:flex;align-items:center;justify-content:center;width:100%;height:38px;border:0;background:none;padding:0;border-radius:6px;color:#e0a100;opacity:0;transition:opacity .12s;cursor:pointer}
+.sstar{display:flex;align-items:center;justify-content:center;width:100%;height:30px;border:0;background:none;padding:0;border-radius:6px;color:#e0a100;opacity:0;transition:opacity .12s;cursor:pointer}
 .sstar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 .sstar:hover,.sstar:focus-visible{opacity:1;background:#fff3d4}
 .sstar.on{opacity:1}
@@ -323,19 +326,19 @@ aside{position:relative;z-index:3}
 .systable{flex:1;min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
 .sysh .ls{display:none}
 @media (max-width:1700px){.sysh .lf{display:none}.sysh .ls{display:inline}}
-.sysgrid{--cols:22px 44px 62px 26px minmax(110px,1fr) repeat(11,minmax(58px,84px)) 30px;min-width:990px}
-.sysh,.sysr{display:grid;grid-template-columns:var(--cols);gap:4px;align-items:center;padding:5px 8px}
-.sysh{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:2px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);padding-top:10px;padding-bottom:8px}
+.sysgrid{--cols:22px 44px 62px 26px minmax(110px,1fr) repeat(11,minmax(56px,70px)) 30px;min-width:970px}
+.sysh,.sysr{display:grid;grid-template-columns:var(--cols);gap:4px;align-items:center;padding:3px 8px}
+.sysh{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:2px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);padding-top:7px;padding-bottom:6px}
 .sysh span{text-align:center}
 .sysh span.l{text-align:left}
 .sysr{border-bottom:1px solid var(--line);transition:background .15s}
-.sysr input{width:100%;height:36px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:15px}
+.sysr input{width:100%;height:30px;padding:0 7px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13.5px}
 .sysr input.sn{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;padding:0}
 .sysr input.stm{text-align:center;font-variant-numeric:tabular-nums;padding:0 4px}
 .sysr input.nm2{font-weight:600}
 .sysr input.bad{border-color:var(--warn);background:#fdf1ec}
-.exc{height:38px;width:100%;border:1px solid transparent;border-radius:6px;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:transparent}
-.exc svg{width:20px;height:20px}
+.exc{height:30px;width:100%;border:1px solid transparent;border-radius:6px;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:transparent}
+.exc svg{width:17px;height:17px}
 .exc.has{background:#eef3f2;border-color:var(--line);color:#8b9a9c;cursor:pointer}
 .exc.has:hover{border-color:var(--teal);color:var(--teal)}
 .exc.has.dn2{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
@@ -1192,8 +1195,8 @@ function renderSys(){
   $('sysEditBtn').textContent=sysEditing?'Gotovo':'Uredi spisak';
   $('sysGrid').classList.toggle('sedit',sysEditing);
   const vis=sysEditing?EX:EX.filter(([k])=>S.sys.some(r=>r.ex.includes(k)));   /* u pregledu se kriju kolone bez ijednog pacijenta tog dana */
-  $('sysGrid').style.setProperty('--cols',`22px 44px 62px 26px minmax(110px,1fr)${vis.length?` repeat(${vis.length},minmax(58px,84px))`:''} 30px`);
-  $('sysGrid').style.minWidth=(352+vis.length*58)+'px';
+  $('sysGrid').style.setProperty('--cols',`22px 44px 62px 26px minmax(110px,1fr)${vis.length?` repeat(${vis.length},minmax(56px,70px))`:''} 30px`);
+  $('sysGrid').style.minWidth=(352+vis.length*56)+'px';
   const hb=(k,l,c)=>`<span${c?` class="${c}"`:''}><button type="button" class="sorth" data-ssort="${k}" data-tip="Poređaj od najmanjeg: ${l}">${l}</button></span>`;
   const head='<div class="sysh"><span></span>'+hb('n','Br.')+hb('time','Satnica')+'<span></span>'+hb('name','Ime i prezime','l')+vis.map(([k,l])=>`<span><button type="button" class="sorth" data-ssort="${k}" data-tip="Poređaj od najmanjeg: ${l}"><span class="lf">${l}</span><span class="ls">${EX_SHORT[k]||l}</span></button></span>`).join('')+'<span></span></div>';
   $('sysGrid').innerHTML=head+rows.map((r,i)=>sysRowHtml(r,i,vis)).join('')+(sysEditing&&S.sys.length<SYS_MAX?sysRowHtml(null):'')
