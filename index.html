@@ -260,10 +260,10 @@ aside{position:relative;z-index:3}
   #ordPrint .ot{font-weight:700;font-size:13.5px}
   #ordPrint .on{font-weight:600;font-size:13.5px}
   #ordPrint .oempty{padding:6px 7px;color:#888}
-  #ordPrint .otabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+  #ordPrint .otabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;margin-top:22px;padding-top:16px;border-top:2px solid #4aaadd}   /* holteri i skopije: posebna celina ispod ordinacija */
   #ordPrint .otabs>div:only-child{grid-column:1/-1}
   
-  #ordPrint h3{font:700 16px "Segoe UI",system-ui,sans-serif;margin:0 0 4px}
+  #ordPrint h3{margin:0;padding:2px 7px;font:700 14px "Segoe UI",system-ui,sans-serif;background:#4aaadd;color:#fff;border:1.5px solid #000;border-bottom:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #ordPrint table{width:100%;border-collapse:separate;border-spacing:0}
   #ordPrint tr>*:first-child,#sysPrint tr>*:first-child{border-left:1.5px solid #000!important}
   #ordPrint thead th,#sysPrint thead th{border-top:1.5px solid #000!important}
@@ -472,7 +472,7 @@ label{font-size:13px;color:var(--mute);display:grid;gap:4px}
   </div>
     </div>
   </section>
-  <div class="credit">v2.0.0 · Napravljeno s ljubavlju, Miloš</div>
+  <div class="credit">v2.0.1 · Napravljeno s ljubavlju, Miloš</div>
 </main>
 
 <dialog id="dlg">
